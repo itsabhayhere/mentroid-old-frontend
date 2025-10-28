@@ -1,10 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'export', // ✅ enables static export mode
+  output: 'export',
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: 'i.pinimg.com' },
-      { protocol: 'https', hostname: 'cdn-icons-png.flaticon.com' },
+      {
+        protocol: 'https',
+        hostname: '**.pinimg.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.flaticon.com',
+      },
     ],
   },
 };

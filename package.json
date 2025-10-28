@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve -s out -l $PORT",
+  "start": "npx serve@latest -s out -l $PORT",
     "lint": "eslint"
   },
   "dependencies": {

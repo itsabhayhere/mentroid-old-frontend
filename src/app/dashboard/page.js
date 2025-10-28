@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import DashboardScreen from "./components/DashboardScreen";
+import OnboardScreen from "./components/OnboardingScreen";
 
 export default function DashboardPage() {
   const [active, setActive] = useState("dashboard");
@@ -11,13 +12,15 @@ export default function DashboardPage() {
     switch (active) {
       case "dashboard":
         return <DashboardScreen />;
+      case "onboarding":
+        return <OnboardScreen />;
       default:
         return <div className="text-white text-xl p-8">Coming soon...</div>;
     }
   };
 
   return (
-    <div className="flex h-screen bg-[#0d2625] text-white overflow-hidden">
+    <div className="flex h-screen bg-gray-50 text-white overflow-hidden">
       {/* Sidebar */}
       <Sidebar active={active} setActive={setActive} />
 

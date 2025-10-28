@@ -42,23 +42,23 @@ export default function DashboardScreen() {
   ];
 
   return (
-    <div className="flex flex-col items-center justify-center p-4 sm:p-6 md:p-12 text-center overflow-y-auto text-white min-h-screen">
+    <div className="flex flex-col items-center justify-start sm:justify-center min-h-screen px-4 sm:px-6 md:px-12 py-20 sm:py-24 text-center text-white overflow-y-auto">
       
       {/* Plan Options */}
-      <div className="flex flex-col sm:flex-row items-center justify-center w-full sm:w-auto gap-3 sm:gap-6 mt-6">
-        <div className="w-full sm:w-auto text-base sm:text-lg md:text-xl bg-[#FFD1DC] text-[#4A4A4A] px-6 py-3 font-bold rounded-lg hover:bg-[#ffb6c1] transition-colors duration-300 shadow-md cursor-pointer">
+      <div className="flex flex-col sm:flex-row items-center justify-center w-full sm:w-auto gap-3 sm:gap-6 mt-4 sm:mt-0">
+        <button className="w-full sm:w-auto text-base sm:text-lg md:text-xl bg-[#FFD1DC] text-[#4A4A4A] px-6 py-3 font-bold rounded-lg hover:bg-[#ffb6c1] transition-all duration-300 shadow-md">
           Free Plan
-        </div>
+        </button>
 
-        <div className="w-full sm:w-auto text-base sm:text-lg md:text-xl bg-[#FFD700] text-[#4A3000] px-6 py-3 font-bold rounded-lg hover:bg-[#e6c200] transition-colors duration-300 shadow-md cursor-pointer">
+        <button className="w-full sm:w-auto text-base sm:text-lg md:text-xl bg-[#FFD700] text-[#4A3000] px-6 py-3 font-bold rounded-lg hover:bg-[#e6c200] transition-all duration-300 shadow-md">
           Upgrade
-        </div>
+        </button>
       </div>
 
       {/* Headline */}
-      <div className="text-xl sm:text-2xl md:text-3xl font-bold mt-10 mb-6">
+      <h2 className="text-xl sm:text-2xl md:text-3xl text-black font-bold mt-10 mb-6 leading-tight">
         Hi Abhay, how can I help you today?
-      </div>
+      </h2>
 
       {/* Chat Input */}
       <div className="flex items-center w-full sm:w-3/4 lg:w-1/2 bg-[#132e2e] rounded-full shadow-lg px-4 py-2 space-x-3">
@@ -97,7 +97,7 @@ export default function DashboardScreen() {
       )}
 
       {/* Cards Section */}
-      <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mt-8 w-full max-w-6xl">
+      <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mt-10 w-full max-w-6xl pb-20">
         {cards.map((card, index) => (
           <Card
             key={card.id}

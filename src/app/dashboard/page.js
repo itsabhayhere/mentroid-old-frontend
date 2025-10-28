@@ -4,6 +4,7 @@ import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import DashboardScreen from "./components/DashboardScreen";
 import OnboardScreen from "./components/OnboardingScreen";
+import BrainbattleScreen from "./components/BrainbattleScreen";
 
 export default function DashboardPage() {
   const [active, setActive] = useState("dashboard");
@@ -14,6 +15,8 @@ export default function DashboardPage() {
         return <DashboardScreen />;
       case "onboarding":
         return <OnboardScreen />;
+      case "brain":
+        return <BrainbattleScreen />;
       default:
         return <div className="text-white text-xl p-8">Coming soon...</div>;
     }

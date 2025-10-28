@@ -61,7 +61,7 @@ export default function DashboardScreen() {
       </h2>
 
       {/* Chat Input */}
-      <div className="flex items-center w-full sm:w-3/4 lg:w-1/2 bg-[#132e2e] rounded-full shadow-lg px-4 py-2 space-x-3">
+      <div className="flex items-center w-full sm:w-3/4 lg:w-1/2 bg-[#FFFFFF] rounded-full shadow-lg px-4 py-2 space-x-3">
         <input
           type="text"
           placeholder="Ask me anything..."

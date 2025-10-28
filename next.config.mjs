@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'export', // Required for static deployment
+  output: 'export', // ✅ Required for static deployment
   images: {
     remotePatterns: [
       {

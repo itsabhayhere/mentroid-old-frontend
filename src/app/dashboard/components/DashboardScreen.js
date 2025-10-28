@@ -1,0 +1,114 @@
+'use client';
+import { useState } from "react";
+import Card from "./Card";
+
+export default function DashboardScreen() {
+  const [fileName, setFileName] = useState("");
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) setFileName(file.name);
+  };
+
+  const cards = [
+    {
+      id: 1,
+      title: "Flashcards",
+      image: "https://cdn-icons-png.flaticon.com/512/4904/4904198.png",
+      href: "/flashcards",
+      color: "from-pink-500 to-pink-700",
+    },
+    {
+      id: 2,
+      title: "AI Chatbot",
+      image: "https://cdn-icons-png.flaticon.com/512/4712/4712035.png",
+      href: "/chatbot",
+      color: "from-green-500 to-emerald-700",
+    },
+    {
+      id: 3,
+      title: "Practice Tests",
+      image: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+      href: "/tests",
+      color: "from-blue-500 to-indigo-700",
+    },
+    {
+      id: 4,
+      title: "Learning Roadmap",
+      image: "https://cdn-icons-png.flaticon.com/512/201/201623.png",
+      href: "/roadmap",
+      color: "from-yellow-500 to-amber-700",
+    },
+  ];
+
+  return (
+    <div className="flex flex-col items-center justify-center p-4 sm:p-6 md:p-12 text-center overflow-y-auto text-white min-h-screen">
+      
+      {/* Plan Options */}
+      <div className="flex flex-col sm:flex-row items-center justify-center w-full sm:w-auto gap-3 sm:gap-6 mt-6">
+        <div className="w-full sm:w-auto text-base sm:text-lg md:text-xl bg-[#FFD1DC] text-[#4A4A4A] px-6 py-3 font-bold rounded-lg hover:bg-[#ffb6c1] transition-colors duration-300 shadow-md cursor-pointer">
+          Free Plan
+        </div>
+
+        <div className="w-full sm:w-auto text-base sm:text-lg md:text-xl bg-[#FFD700] text-[#4A3000] px-6 py-3 font-bold rounded-lg hover:bg-[#e6c200] transition-colors duration-300 shadow-md cursor-pointer">
+          Upgrade
+        </div>
+      </div>
+
+      {/* Headline */}
+      <div className="text-xl sm:text-2xl md:text-3xl font-bold mt-10 mb-6">
+        Hi Abhay, how can I help you today?
+      </div>
+
+      {/* Chat Input */}
+      <div className="flex items-center w-full sm:w-3/4 lg:w-1/2 bg-[#132e2e] rounded-full shadow-lg px-4 py-2 space-x-3">
+        <input
+          type="text"
+          placeholder="Ask me anything..."
+          className="flex-grow bg-transparent text-white placeholder-gray-400 focus:outline-none text-sm sm:text-base"
+        />
+
+        <input
+          id="fileInput"
+          type="file"
+          className="hidden"
+          onChange={handleFileChange}
+        />
+
+        <label
+          htmlFor="fileInput"
+          className="cursor-pointer p-2 text-gray-400 hover:text-white transition"
+          title="Attach a file"
+        >
+          📎
+        </label>
+
+        <button
+          type="button"
+          className="bg-[#1D4645] hover:bg-[#205b5a] text-white rounded-full p-2 px-3 transition shadow-md"
+          title="Send message"
+        >
+          ➤
+        </button>
+      </div>
+
+      {fileName && (
+        <p className="mt-3 text-sm text-gray-400">Attached: {fileName}</p>
+      )}
+
+      {/* Cards Section */}
+      <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mt-8 w-full max-w-6xl">
+        {cards.map((card, index) => (
+          <Card
+            key={card.id}
+            index={index}
+            title={card.title}
+            image={card.image}
+            href={card.href}
+            color={card.color}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

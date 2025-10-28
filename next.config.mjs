@@ -1,9 +1,17 @@
-// next.config.js
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone', // 👈 only if you are using Railway/Docker
+  output: 'export', // ✅ instead of standalone
   images: {
-    domains: ['i.pinimg.com', 'cdn-icons-png.flaticon.com'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'i.pinimg.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn-icons-png.flaticon.com',
+      },
+    ],
   },
 };
 

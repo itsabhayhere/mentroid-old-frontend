@@ -1,8 +1,9 @@
+// next.config.js
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  output: 'standalone', // 👈 only if you are using Railway/Docker
   images: {
-    domains: ['i.pinimg.com','cdn-icons-png.flaticon.com'], // 👈 Add this line
+    domains: ['i.pinimg.com', 'cdn-icons-png.flaticon.com'],
   },
 };
 

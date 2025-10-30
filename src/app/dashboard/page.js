@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Cookies from "js-cookie";
 import Sidebar from "./components/Sidebar";
@@ -108,7 +106,10 @@ export default function DashboardPage() {
     <div className="flex h-screen bg-gray-50 text-black overflow-hidden">
       <Sidebar active={active} setActive={handleSetActive} />
       <div className="flex-1 flex flex-col overflow-y-auto scrollbar-thin scrollbar-thumb-[#173837] scrollbar-track-transparent pt-safe md:pt-0 mt-[60px] md:mt-0">
-        {renderContent()}
+        {/* Wrap the main content with Suspense */}
+        <Suspense fallback={<div>Loading...</div>}>
+          {renderContent()}
+        </Suspense>
       </div>
     </div>
   );

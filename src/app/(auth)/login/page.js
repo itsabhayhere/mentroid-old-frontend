@@ -15,7 +15,7 @@ export default function LoginPage() {
   useEffect(() => {
     const userCookie = Cookies.get("user");
     if (userCookie) {
-      window.location.href = "/dashboard";
+      router.push("/dashboard");
     }
   }, []);
 

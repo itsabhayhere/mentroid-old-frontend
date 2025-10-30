@@ -1,7 +1,6 @@
-import LoginPage from "./(auth)/login/page";
+// src/app/page.js
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return (
-   <LoginPage />
-  );
+  redirect("/login");
 }

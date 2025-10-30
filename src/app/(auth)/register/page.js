@@ -5,46 +5,84 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import axios from 'axios';
+
 export default function RegisterPage() {
+ 
   const router = useRouter();
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     password: '',
-    comfirmPassword : '',
-    rememberMe: false
+    confirmPassword: '',   // ✅ corrected
+    rememberMe: false,
   });
+  
+
+  const [loading , setLoading] = useState(false);
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
+    const {name , value , type , checked} = e.target;
+    setFormData((prev)=>({
+      ...prev ,
+      [name] : type === "checkbox" ? checked : value,
     }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e) =>{
+
     e.preventDefault();
-    console.log('Form Data:', formData);
-  
-    // Validate password match
-    if (formData.password !== formData.comfirmPassword) {
+
+    // Validate form data
+    if(formData.password !== formData.confirmPassword){
       alert("Passwords do not match");
-      return;
-    }
-  
-    // Store authorization with expiry and type
-    const otpSession = {
-      allowed: true,
-      type: "signup",
-      email: formData.email,
-      expiry: Date.now() + (5 * 60 * 1000), // 5 minutes from now
-      timestamp: Date.now()
     };
+
+    setLoading(true);
+
+    try{
     
-    sessionStorage.setItem("otpAllowed", JSON.stringify(otpSession));
-    router.push("/verify-otp?type=signup");
-  };
+      const response = await axios.post("https://mentoroid-backend-api.up.railway.app/admin-auth/auth/register",{
+        name : formData.fullName,
+        email : formData.email,
+        password : formData.password,
+      },{
+        headers: {
+          'Content-Type' : 'application/json',
+          }
+      });
+      
+      console.log(response.data);
+
+      if(response.data.success || response.data.message?.includes("OTP sent")){
+
+        // sending aler to user that it get otp on his registered mail
+
+        // creating a session so to verify otp on the next page and is is valid for 1 minutes
+        const otpSession = {
+          allowed : true,
+          type : "signup",
+          email : formData.email,
+          expiry : Date.now() + 1 * 60 * 1000,
+          timestamp : Date.now(),
+        };
+
+        sessionStorage.setItem('otpSession' , JSON.stringify(otpSession));
+        // redirecting to otp verification page
+        router.push(`/verify-otp?type=signup&email=${encodeURIComponent(formData.email)}`);
+
+      }else{
+        alert("Registration failed. Please try again.");
+        router.reload();
+      }
+    }catch(error){
+      console.error("Error during registration: ", error);
+      alert(error.response?.data?.message || "An error occurred during registration. Please try again.");
+    }finally{
+      setLoading(false);
+    }
+}
+
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
@@ -109,7 +147,7 @@ export default function RegisterPage() {
                 password*
               </label>
               <input
-                type="password"
+                type="text"
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
@@ -124,9 +162,9 @@ export default function RegisterPage() {
                 Confirm password*
               </label>
               <input
-                type="password"
-                name="comfirmPassword"
-                value={formData.comfirmPassword}
+                type="text"
+                name="confirmPassword"
+                value={formData.confirmPassword}
                 onChange={handleChange}
                 className="w-full px-4 py-3 md:py-3.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                 required

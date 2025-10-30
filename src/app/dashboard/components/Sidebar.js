@@ -1,12 +1,45 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpDownIcon, MenuIcon, XIcon, ArrowUp } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { ArrowUpDownIcon, MenuIcon, XIcon, ArrowUp, ChevronDown } from "lucide-react";
 import { menuItems } from "../data/menuItems";
 import Image from "next/image";
+import Cookies from "js-cookie";
 
 export default function Sidebar({ active, setActive }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [userName, setUserName] = useState("User");
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef(null);
+
+  // 🧠 Read user cookie
+  useEffect(() => {
+    const userCookie = Cookies.get("user");
+    if (userCookie) {
+      try {
+        const user = JSON.parse(userCookie);
+        if (user.name) setUserName(user.name);
+      } catch (err) {
+        console.error("Error parsing user cookie:", err);
+      }
+    }
+  }, []);
+
+  // 🧩 Close dropdown when clicked outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleLogout = () => {
+    Cookies.remove("user");
+    window.location.href = "/login";
+  };
 
   return (
     <>
@@ -48,7 +81,7 @@ export default function Sidebar({ active, setActive }) {
               key={item.id}
               onClick={() => {
                 setActive(item.id);
-                setIsOpen(false); // close sidebar on mobile
+                setIsOpen(false);
               }}
               className={`flex items-center space-x-4 px-4 py-3 rounded-lg cursor-pointer transition-colors ${
                 active === item.id
@@ -62,22 +95,60 @@ export default function Sidebar({ active, setActive }) {
           ))}
         </div>
 
-        {/* Bottom Profile Section */}
-        <div className="flex-shrink-0 mt-6 w-full h-[60px] bg-[#173837] flex items-center justify-between px-5 rounded-[20px] shadow-md">
-          <div className="flex items-center space-x-3">
-            <Image
-              src="https://i.pinimg.com/1200x/67/51/ee/6751ee91b9d874d4ebf717a7c251667f.jpg"
-              alt="Profile"
-              width={40}
-              height={40}
-              className="w-10 h-10 rounded-md object-cover"
-            />
-            <div className="flex flex-col leading-tight">
-              <p className="text-sm text-white opacity-70">Welcome back,</p>
-              <div className="text-white font-bold text-lg">Abhay Kumar</div>
+        {/* 👤 Bottom Profile Section with Dropdown */}
+        <div
+          ref={dropdownRef}
+          className="relative mt-6 w-full bg-[#173837] rounded-[20px] shadow-md"
+        >
+          <div
+            className="flex items-center justify-between px-5 py-3 cursor-pointer"
+            onClick={() => setShowDropdown(!showDropdown)}
+          >
+            <div className="flex items-center space-x-3">
+              <Image
+                src="https://i.pinimg.com/1200x/67/51/ee/6751ee91b9d874d4ebf717a7c251667f.jpg"
+                alt="Profile"
+                width={40}
+                height={40}
+                className="w-10 h-10 rounded-md object-cover"
+              />
+              <div className="flex flex-col leading-tight">
+                <p className="text-sm text-white opacity-70">Welcome back,</p>
+                <div className="text-white font-bold text-lg flex items-center gap-1">
+                  {userName}
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${
+                      showDropdown ? "rotate-180" : ""
+                    }`}
+                  />
+                </div>
+              </div>
             </div>
           </div>
-          <ArrowUp className="text-white w-4 h-4 opacity-80 cursor-pointer" />
+
+          {/* Dropdown Menu */}
+          {showDropdown && (
+            <div className="absolute bottom-[70px] left-0 w-full bg-[#102927] rounded-xl shadow-lg overflow-hidden border border-[#245f5c] animate-fadeIn">
+              <button
+                className="w-full text-left px-5 py-3 text-gray-100 hover:bg-[#205b5a] transition"
+                onClick={() => alert('Profile clicked')}
+              >
+                👤 Profile
+              </button>
+              <button
+                className="w-full text-left px-5 py-3 text-gray-100 hover:bg-[#205b5a] transition"
+                onClick={() => alert('Settings clicked')}
+              >
+                ⚙️ Settings
+              </button>
+              <button
+                className="w-full text-left px-5 py-3 text-red-400 hover:bg-[#341f1f] transition"
+                onClick={handleLogout}
+              >
+                🚪 Logout
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

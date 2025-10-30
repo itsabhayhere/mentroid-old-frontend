@@ -65,7 +65,7 @@ export default function DashboardScreen() {
         <input
           type="text"
           placeholder="Ask me anything..."
-          className="flex-grow bg-transparent text-white placeholder-gray-400 focus:outline-none text-sm sm:text-base"
+          className="flex-grow bg-transparent text-black placeholder-gray-400 focus:outline-none text-sm sm:text-base"
         />
 
         <input

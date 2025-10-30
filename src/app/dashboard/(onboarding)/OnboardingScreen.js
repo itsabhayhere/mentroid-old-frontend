@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-
 export default function OnboardScreen() {
   const [isYearly, setIsYearly] = useState(false);
 
@@ -9,11 +8,9 @@ export default function OnboardScreen() {
     const period = isYearly ? "/year" : "/month";
     return { price, period };
   };
-
   const handlePlanSelect = (planName) => {
     alert(`You selected the ${planName} plan!`);
   };
-
   return (
     <div className="min-h-screen w-full bg-gray-50 flex items-center justify-center p-4 sm:p-6 md:p-8">
       {/* Main Container */}

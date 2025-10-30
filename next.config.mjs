@@ -1,15 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'export', // ✅ Required for static deployment
   images: {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '**.pinimg.com',
+        hostname: 'cdn-icons-png.flaticon.com', // ✅ exact domain used by Flaticon
       },
       {
         protocol: 'https',
-        hostname: '**.flaticon.com',
+        hostname: 'i.pinimg.com', // ✅ main Pinterest image CDN
       },
     ],
   },

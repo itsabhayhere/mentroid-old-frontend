@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from "react";
 export default function OnboardScreen() {
   const [isYearly, setIsYearly] = useState(false);

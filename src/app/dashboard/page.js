@@ -1,3 +1,5 @@
+"use client";
+
 import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Cookies from "js-cookie";
@@ -13,20 +15,18 @@ import PodcastDetailScreen from "./(podcast)/PodcastDetailScreen";
 import SummarizerScreen from "./(summarizer)/SummarizerScreen";
 import SummarizeScreen from "./(summarizer)/SummarizeScreen";
 
-export default function DashboardPage() {
+// ✅ Create a child component that uses useSearchParams
+function DashboardContent() {
   const searchParams = useSearchParams();
 
   const [active, setActive] = useState("dashboard");
   const [selectedSubject, setSelectedSubject] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-
-  // 🎙️ Podcast state
   const [podcastTopic, setPodcastTopic] = useState("");
 
-  // ✅ Client-side protection
+  // 🔒 Client-side session check
   useEffect(() => {
     const userCookie = Cookies.get("user");
-
     if (!userCookie) {
       window.location.href = "/login";
     } else {
@@ -34,7 +34,7 @@ export default function DashboardPage() {
     }
   }, []);
 
-  // 🔄 Handle params
+  // 🔄 Handle query params
   useEffect(() => {
     const activeParam = searchParams.get("active");
     const subjectParam = searchParams.get("subject");
@@ -43,7 +43,7 @@ export default function DashboardPage() {
     if (subjectParam) setSelectedSubject(subjectParam);
   }, [searchParams]);
 
-  // ✅ Update active tab and URL
+  // 📍 Update active state & URL
   const handleSetActive = (value) => {
     setActive(value);
     if (value !== "subjectChat") {
@@ -51,7 +51,7 @@ export default function DashboardPage() {
     }
   };
 
-  // ✅ Screen switcher (renders the active screen)
+  // 🧠 Screen switcher
   const renderContent = () => {
     switch (active) {
       case "dashboard":
@@ -106,11 +106,17 @@ export default function DashboardPage() {
     <div className="flex h-screen bg-gray-50 text-black overflow-hidden">
       <Sidebar active={active} setActive={handleSetActive} />
       <div className="flex-1 flex flex-col overflow-y-auto scrollbar-thin scrollbar-thumb-[#173837] scrollbar-track-transparent pt-safe md:pt-0 mt-[60px] md:mt-0">
-        {/* Wrap the main content with Suspense */}
-        <Suspense fallback={<div>Loading...</div>}>
-          {renderContent()}
-        </Suspense>
+        {renderContent()}
       </div>
     </div>
+  );
+}
+
+// ✅ The actual exported page — Suspense wrapper here
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-gray-400">Loading dashboard...</div>}>
+      <DashboardContent />
+    </Suspense>
   );
 }

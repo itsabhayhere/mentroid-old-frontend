@@ -11,9 +11,9 @@ import QuizScreen from "./(brainbattle)/QuizScreen";
 import ExploreSubject from "./(exploreSubject)/ExploreSubject";
 import SubjectChatScreen from "./(exploreSubject)/SubjectChatScreen";
 import PodcastScreen from "./(podcast)/PodcastScreen";
-import PodcastDetailScreen from "./(podcast)/PodcastDetailScreen"; // ✅ NEW
+import PodcastDetailScreen from "./(podcast)/PodcastDetailScreen";
 import SummarizerScreen from "./(summarizer)/SummarizerScreen";
-import SummarizeScreen from "./(summarizer)/SummarizeScreen"; 
+import SummarizeScreen from "./(summarizer)/SummarizeScreen";
 
 export default function DashboardPage() {
   const searchParams = useSearchParams();
@@ -45,7 +45,7 @@ export default function DashboardPage() {
     if (subjectParam) setSelectedSubject(subjectParam);
   }, [searchParams]);
 
-  // ✅ Update active tab
+  // ✅ Update active tab and URL
   const handleSetActive = (value) => {
     setActive(value);
     if (value !== "subjectChat") {
@@ -53,7 +53,7 @@ export default function DashboardPage() {
     }
   };
 
-  // ✅ Screen switcher
+  // ✅ Screen switcher (renders the active screen)
   const renderContent = () => {
     switch (active) {
       case "dashboard":
@@ -73,7 +73,7 @@ export default function DashboardPage() {
             setPodcastTopic={setPodcastTopic}
           />
         );
-      case "podcastDetail": // ✅ Show podcast detail
+      case "podcastDetail":
         return (
           <PodcastDetailScreen
             topic={podcastTopic}
@@ -90,7 +90,7 @@ export default function DashboardPage() {
       case "summarize":
         return <SummarizerScreen setActive={handleSetActive} />;
       case "summarizeView":
-          return <SummarizeScreen setActive={handleSetActive} />;
+        return <SummarizeScreen setActive={handleSetActive} />;
       default:
         return <div className="text-xl p-8">Coming soon...</div>;
     }

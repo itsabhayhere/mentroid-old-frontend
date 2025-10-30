@@ -39,6 +39,7 @@ export default function LoginPage() {
       );
 
       const data = response.data;
+      console.log("Login response data:", data);
 
       if (data?.message === "Login successful" && data?.user) {
         // ✅ Set cookie with simple configuration

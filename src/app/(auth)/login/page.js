@@ -45,7 +45,8 @@ export default function LoginPage() {
         Cookies.set("user", JSON.stringify(data.user), {
           expires: 7,
           path: "/",
-          sameSite: "strict",
+          sameSite: "none",
+          secure : true
         });
 
         // ✅ Small delay to ensure cookie is set

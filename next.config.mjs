@@ -1,12 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // ❌ Remove this line completely
-  // output: 'export',
-
+  output: 'export', // ✅ Required for static deployment
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: '**.pinimg.com' },
-      { protocol: 'https', hostname: '**.flaticon.com' },
+      {
+        protocol: 'https',
+        hostname: '**.pinimg.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.flaticon.com',
+      },
     ],
   },
 };

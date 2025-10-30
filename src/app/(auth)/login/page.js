@@ -15,7 +15,7 @@ export default function LoginPage() {
   useEffect(() => {
     const userCookie = Cookies.get("user");
     if (userCookie) {
-      router.push("/dashboard");
+    router.push("/dashboard");
     }
   }, []);
 
@@ -34,6 +34,7 @@ export default function LoginPage() {
         { email, password },
         {
           headers: { "Content-Type": "application/json" },
+          withCredentials: true,
         }
       );
 

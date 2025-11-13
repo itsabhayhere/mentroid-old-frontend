@@ -1,6 +1,8 @@
 // src/app/page.js
-import { redirect } from "next/navigation";
+"use client";
 
-export default function Home() {
-  redirect("/login");
+import Home from "./Home/page";
+
+export default function Page() {
+  return <Home />;
 }

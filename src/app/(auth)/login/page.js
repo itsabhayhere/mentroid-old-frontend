@@ -1,33 +1,37 @@
 "use client";
+
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import Cookies from "js-cookie";
+import Image from "next/image";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
-  // ✅ Check if already logged in
   useEffect(() => {
     const userCookie = Cookies.get("user");
     if (userCookie) {
-    router.push("/dashboard");
+      router.push("/dashboard");
     }
-  }, []);
+  }, [router]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!email || !password) {
-      alert("Please enter both email and password");
+      setErrorMsg("Please enter both email and password");
       return;
     }
 
     setLoading(true);
+    setErrorMsg("");
+
     try {
       const response = await axios.post(
         "https://mentoroid-backend-api.up.railway.app/admin-auth/auth/login",
@@ -39,27 +43,22 @@ export default function LoginPage() {
       );
 
       const data = response.data;
-      console.log("Login response data:", data);
 
       if (data?.message === "Login successful" && data?.user) {
-        // ✅ Set cookie with simple configuration
         Cookies.set("user", JSON.stringify(data.user), {
           expires: 7,
           path: "/",
-          sameSite: "none",
-          secure : true
+          sameSite: "strict",
+          secure: true,
         });
 
-        // ✅ Small delay to ensure cookie is set
-        setTimeout(() => {
-          window.location.href = "/dashboard";
-        }, 100);
+        router.push("/dashboard");
       } else {
-        alert(data?.message || "Invalid credentials");
+        setErrorMsg(data?.message || "Invalid credentials");
       }
     } catch (error) {
       console.error("Login error:", error);
-      alert(
+      setErrorMsg(
         error.response?.data?.message ||
           "Something went wrong. Please check your credentials."
       );
@@ -71,32 +70,43 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       {/* Left Section */}
-      <div className="w-full md:w-1/2 bg-gradient-to-br from-blue-600 to-blue-700 text-white p-8 md:p-16 flex flex-col justify-center relative overflow-hidden min-h-[250px] md:min-h-screen">
+      <div className="w-full md:w-1/2 bg-gradient-to-br from-blue-600 to-blue-700 text-white p-8 md:p-16 flex flex-col justify-center items-center text-center relative overflow-hidden min-h-[250px] md:min-h-screen">
         <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-white/10 rounded-full"></div>
         <div className="absolute -top-16 -right-16 w-72 h-72 bg-white/10 rounded-full"></div>
 
-        <div className="relative z-10">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 md:mb-6 leading-tight">
-            Welcome Back
-            <br />
-            to Mentoroid
-          </h1>
-          <p className="text-base md:text-xl opacity-90 leading-tight">
-            Your learning companion for everything tech and beyond.
-          </p>
+        <div className="relative z-10 max-w-lg flex flex-col items-center justify-center">
+        <div className="flex flex-col items-start text-left">
+  <h1 className="text-4xl md:text-6xl font-bold mb-4 md:mb-6 leading-tight">
+    Welcome
+    <br />
+    to Mentoroid
+  </h1>
+
+  <p className="text-base md:text-xl opacity-90 leading-tight mb-8">
+    Clarity gives you the blocks & components you need to create a truly
+    professional website.
+  </p>
+</div>
+
+          {/* Image below text */}
+          <Image
+            src="/assets/mentoroid.png"
+            alt="Mentoroid Illustration"
+            width={362}
+            height={362}
+            className="rounded-2xl object-contain"
+            priority
+          />
         </div>
       </div>
 
       {/* Right Section */}
       <div className="w-full md:w-1/2 bg-white p-6 md:p-16 flex flex-col justify-center">
         <div className="max-w-md w-full mx-auto">
-          <div className="mb-8 md:mb-10">
+          <div className="mb-8 md:mb-10 text-center md:text-left">
             <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mb-3">
-              Nice to see you again
+              Login Account
             </h2>
-            <p className="text-sm md:text-base text-gray-600">
-              Sign in with your Mentoroid credentials.
-            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5 md:space-y-6">
@@ -131,6 +141,10 @@ export default function LoginPage() {
                 required
               />
             </div>
+
+            {errorMsg && (
+              <p className="text-red-500 text-sm text-center">{errorMsg}</p>
+            )}
 
             <button
               type="submit"
@@ -170,7 +184,7 @@ export default function LoginPage() {
             </button>
 
             <div className="text-center mt-5 text-gray-600 text-sm">
-              Don't have an account?{" "}
+              Don’t have an account?{" "}
               <Link
                 href="/register"
                 className="text-blue-600 hover:text-blue-700 font-semibold"
@@ -178,6 +192,28 @@ export default function LoginPage() {
                 Register
               </Link>
             </div>
+
+            {/* Divider */}
+            <div className="flex items-center justify-center space-x-2 mt-6">
+              <span className="w-16 h-px bg-gray-300"></span>
+              <span className="text-sm text-gray-500">or</span>
+              <span className="w-16 h-px bg-gray-300"></span>
+            </div>
+
+            {/* Google Login */}
+            <button
+              type="button"
+              className="w-full border border-gray-300 hover:bg-gray-100 text-gray-700 font-semibold py-3 md:py-3.5 rounded-lg transition-all duration-200 flex items-center justify-center space-x-3"
+            >
+              <Image
+                src="/google-logo.svg"
+                alt="Google logo"
+                width={20}
+                height={20}
+                priority
+              />
+              <span>Continue with Google</span>
+            </button>
           </form>
         </div>
       </div>

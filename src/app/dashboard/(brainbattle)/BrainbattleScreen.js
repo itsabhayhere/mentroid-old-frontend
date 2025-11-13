@@ -34,25 +34,7 @@ export default function BrainbattleScreen({ setActive }) {
   return (
     <div className="min-h-screen w-full bg-white pb-10">
       {/* Header Section */}
-      <div className="flex items-center justify-between w-full max-w-5xl mx-auto px-4 py-4 md:px-10 md:py-8">
-        {/* Left side: back + title */}
-        <div className="flex items-center space-x-2 md:space-x-3">
-          <div
-            onClick={() => window.history.back()}
-            className="flex items-center justify-center w-8 h-8 md:w-10 md:h-10 bg-[#2563EB] rounded cursor-pointer hover:bg-blue-700 transition"
-          >
-            <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-white" />
-          </div>
-          <h1 className="text-xl md:text-3xl font-bold text-[#585858]">
-            Brainbattle
-          </h1>
-        </div>
-
-        {/* Right side: trash icon */}
-        <div className="flex items-center justify-center w-8 h-8 md:w-10 md:h-10 bg-gray-100 cursor-pointer hover:bg-red-100 transition">
-          <Trash2 className="w-5 h-5 md:w-6 md:h-6 text-[#2563EB] hover:text-red-600 transition" />
-        </div>
-      </div>
+      
 
       {/* Banner Image */}
       <div className="relative w-[95%] md:w-[80%] mx-auto h-[220px] md:h-[300px] rounded-xl overflow-hidden">

@@ -3,8 +3,8 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Cookies from "js-cookie";
-import Sidebar from "./components/Sidebar";
-import DashboardScreen from "./components/DashboardScreen";
+import Sidebar from "../components/Sidebar";
+import DashboardScreen from "../components/DashboardScreen";
 import OnboardScreen from "./(onboarding)/OnboardingScreen";
 import BrainbattleScreen from "./(brainbattle)/BrainbattleScreen";
 import QuizScreen from "./(brainbattle)/QuizScreen";
@@ -14,6 +14,7 @@ import PodcastScreen from "./(podcast)/PodcastScreen";
 import PodcastDetailScreen from "./(podcast)/PodcastDetailScreen";
 import SummarizerScreen from "./(summarizer)/SummarizerScreen";
 import SummarizeScreen from "./(summarizer)/SummarizeScreen";
+import TopBar from "../components/TopBar/TopBar";
 
 // ✅ Create a child component that uses useSearchParams
 function DashboardContent() {
@@ -103,10 +104,21 @@ function DashboardContent() {
   }
 
   return (
-    <div className="flex h-screen bg-gray-50 text-black overflow-hidden">
+    <div className="flex h-screen bg-[#FFFFFF] text-black overflow-hidden">
+      {/* Sidebar */}
       <Sidebar active={active} setActive={handleSetActive} />
-      <div className="flex-1 flex flex-col overflow-y-auto scrollbar-thin scrollbar-thumb-[#173837] scrollbar-track-transparent pt-safe md:pt-0 mt-[60px] md:mt-0">
-        {renderContent()}
+      
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* TopBar - Fixed at top */}
+        <div className="flex-shrink-0 p-4 bg-[#FFFFFF]">
+          <TopBar active={active}  />
+        </div>
+        
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-[#173837] scrollbar-track-transparent">
+          {renderContent()}
+        </div>
       </div>
     </div>
   );

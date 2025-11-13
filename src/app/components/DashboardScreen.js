@@ -91,6 +91,7 @@ export default function DashboardScreen() {
           ➤
         </button>
       </div>
+      
 
       {fileName && (
         <p className="mt-3 text-sm text-gray-400">Attached: {fileName}</p>

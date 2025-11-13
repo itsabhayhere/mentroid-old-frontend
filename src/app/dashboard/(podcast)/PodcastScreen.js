@@ -16,9 +16,9 @@ export default function PodcastScreen({ setActive, setPodcastTopic }) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gray-50 flex flex-col">
+    <div className="min-h-screen w-full bg-[#FFFFFF] flex flex-col">
       {/* Header */}
-      <div className="flex items-center gap-3 p-4 sm:p-6 bg-white shadow-sm sticky top-0 z-10">
+      {/* <div className="flex items-center gap-3 p-4 sm:p-6 bg-white shadow-sm sticky top-0 z-10">
         <button
           onClick={() => setActive("dashboard")}
           className="p-2 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors"
@@ -29,7 +29,7 @@ export default function PodcastScreen({ setActive, setPodcastTopic }) {
         <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">
           Podcast
         </h1>
-      </div>
+      </div> */}
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 text-gray-600">

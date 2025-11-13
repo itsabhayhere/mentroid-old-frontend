@@ -16,7 +16,7 @@ export default function PodcastScreen({ setActive, setPodcastTopic }) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#FFFFFF] flex flex-col">
+    <div className="min-h-screen w-full bg-[#] flex flex-col">
       {/* Header */}
       {/* <div className="flex items-center gap-3 p-4 sm:p-6 bg-white shadow-sm sticky top-0 z-10">
         <button
@@ -33,7 +33,7 @@ export default function PodcastScreen({ setActive, setPodcastTopic }) {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 text-gray-600">
-        <div className="w-full max-w-4xl p-4 sm:p-8 md:p-10 border border-gray-200 rounded-3xl bg-white shadow-lg flex flex-col items-center">
+        <div className="w-full max-w-4xl p-2 sm:p-8 md:p-2 border border-gray-200 rounded-3xl bg-white shadow-lg flex flex-col items-center">
           <div className="flex flex-col items-center gap-6 sm:gap-8 w-full">
             {/* Image */}
             <Image

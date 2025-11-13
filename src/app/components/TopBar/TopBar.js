@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
+import CodingTechnology from "@/app/dashboard/(codingTechnology)/CodingTechnology";
 
 export default function TopBar({ active }) {
   const [userName, setUserName] = useState("Admin");
@@ -35,6 +36,8 @@ export default function TopBar({ active }) {
     subjectChat: "Subject Chat",
     summarize: "Summarizer",
     summarizeView: "Summary View",
+    codingtech: "Coding & Technology",
+    writingcomm :"Writing Communication"
   };
 
   const currentSection = sectionLabels[active] || "Dashboard";

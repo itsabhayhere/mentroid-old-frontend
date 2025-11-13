@@ -18,7 +18,7 @@ export default function SubjectChatScreen({ subject, setActive }) {
               d="M600,0 C520,120 480,160 350,220 C250,260 120,200 0,400 L600,400 Z"
               fill="#FF7B4D"
             />
- //         </svg>
+        </svg>
         </div>
 
         {/* 🖼️ Vector Image (Top-right overlay) */}

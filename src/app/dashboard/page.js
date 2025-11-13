@@ -14,9 +14,12 @@ import PodcastScreen from "./(podcast)/PodcastScreen";
 import PodcastDetailScreen from "./(podcast)/PodcastDetailScreen";
 import SummarizerScreen from "./(summarizer)/SummarizerScreen";
 import SummarizeScreen from "./(summarizer)/SummarizeScreen";
+import CodingTechnology from "./(codingTechnology)/CodingTechnology";
 import TopBar from "../components/TopBar/TopBar";
+import PopUp from "../components/PopUp/PopUp";
+import WritingCommunication from "./writingandcommunication/WritingCommunication";
+import WritingResult from "./writingandcommunication/result/page";
 
-// ✅ Create a child component that uses useSearchParams
 function DashboardContent() {
   const searchParams = useSearchParams();
 
@@ -24,8 +27,12 @@ function DashboardContent() {
   const [selectedSubject, setSelectedSubject] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [podcastTopic, setPodcastTopic] = useState("");
+  const [showPopup, setShowPopup] = useState(true);
 
-  // 🔒 Client-side session check
+  // New state to hold result data
+  const [resultData, setResultData] = useState({ format: "", topic: "" });
+
+  // Session check
   useEffect(() => {
     const userCookie = Cookies.get("user");
     if (!userCookie) {
@@ -35,7 +42,7 @@ function DashboardContent() {
     }
   }, []);
 
-  // 🔄 Handle query params
+  // Handle query params
   useEffect(() => {
     const activeParam = searchParams.get("active");
     const subjectParam = searchParams.get("subject");
@@ -44,7 +51,6 @@ function DashboardContent() {
     if (subjectParam) setSelectedSubject(subjectParam);
   }, [searchParams]);
 
-  // 📍 Update active state & URL
   const handleSetActive = (value) => {
     setActive(value);
     if (value !== "subjectChat") {
@@ -52,7 +58,6 @@ function DashboardContent() {
     }
   };
 
-  // 🧠 Screen switcher
   const renderContent = () => {
     switch (active) {
       case "dashboard":
@@ -66,65 +71,58 @@ function DashboardContent() {
       case "explore":
         return <ExploreSubject />;
       case "podcast":
-        return (
-          <PodcastScreen
-            setActive={handleSetActive}
-            setPodcastTopic={setPodcastTopic}
-          />
-        );
+        return <PodcastScreen setActive={handleSetActive} setPodcastTopic={setPodcastTopic} />;
+      case "codingtech":
+        return <CodingTechnology />;
       case "podcastDetail":
-        return (
-          <PodcastDetailScreen
-            topic={podcastTopic}
-            setActive={handleSetActive}
-          />
-        );
+        return <PodcastDetailScreen topic={podcastTopic} setActive={handleSetActive} />;
       case "subjectChat":
-        return (
-          <SubjectChatScreen
-            subject={selectedSubject}
-            setActive={handleSetActive}
-          />
-        );
+        return <SubjectChatScreen subject={selectedSubject} setActive={handleSetActive} />;
       case "summarize":
         return <SummarizerScreen setActive={handleSetActive} />;
       case "summarizeView":
         return <SummarizeScreen setActive={handleSetActive} />;
+        case "writingcomm":
+          return (
+            <WritingCommunication
+              onSubmit={(format, topic) => {
+                setResultData({ format, topic });
+                setActive("writingResult"); // switch to result screen
+              }}
+            />
+          );
+        
+        case "writingResult":
+          return <WritingResult data={resultData} />;
+        
       default:
         return <div className="text-xl p-8">Coming soon...</div>;
     }
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen text-lg">
-        Checking session...
-      </div>
-    );
+    return <div className="flex items-center justify-center h-screen text-lg">Checking session...</div>;
   }
 
   return (
     <div className="flex h-screen bg-[#FFFFFF] text-black overflow-hidden">
-      {/* Sidebar */}
       <Sidebar active={active} setActive={handleSetActive} />
-      
-      {/* Main Content Area */}
+
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* TopBar - Fixed at top */}
         <div className="flex-shrink-0 p-4 bg-[#FFFFFF]">
-          <TopBar active={active}  />
+          <TopBar active={active} />
         </div>
-        
-        {/* Scrollable Content */}
+
         <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-[#173837] scrollbar-track-transparent">
           {renderContent()}
         </div>
       </div>
+
+      {showPopup && <PopUp onClose={() => setShowPopup(false)} />}
     </div>
   );
 }
 
-// ✅ The actual exported page — Suspense wrapper here
 export default function DashboardPage() {
   return (
     <Suspense fallback={<div className="p-6 text-gray-400">Loading dashboard...</div>}>

@@ -14,7 +14,7 @@ export default function OnboardScreen() {
     alert(`You selected the ${planName} plan!`);
   };
   return (
-    <div className="min-h-screen w-full bg-gray-50 flex items-center justify-center p-4 sm:p-6 md:p-8">
+    <div className="min-h-screen w-full bg-[#FFFFFF] flex items-center justify-center p-4 sm:p-6 md:p-8">
       {/* Main Container */}
       <div className="w-full max-w-6xl bg-white rounded-3xl shadow-2xl p-4 sm:p-6 md:p-10 lg:p-12 overflow-y-auto max-h-[90vh] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
         {/* Header */}

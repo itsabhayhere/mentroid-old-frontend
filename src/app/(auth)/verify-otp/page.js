@@ -35,7 +35,7 @@ function VerifyOtpInner() {
     try {
       setSubmitting(true);
       const response = await axios.post(
-        "https://mentoroid-backend-api.up.railway.app/admin-auth/auth/verify-otp",
+        "https://mentoroid-backend-api.up.railway.app/user/auth/verify-otp",
         { email, otp },
         {
           headers: { "Content-Type": "application/json" },
@@ -85,7 +85,7 @@ function VerifyOtpInner() {
     try {
       // Call backend API for resending OTP if available
       const response = await axios.post(
-        "https://mentoroid-backend-api.up.railway.app/admin-auth/auth/resend-otp",
+        "https://mentoroid-backend-api.up.railway.app/user/auth/resend-otp",
         { email },
         { headers: { "Content-Type": "application/json" } }
       );

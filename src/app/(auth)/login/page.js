@@ -34,7 +34,7 @@ export default function LoginPage() {
 
     try {
       const response = await axios.post(
-        "https://mentoroid-backend-api.up.railway.app/admin-auth/auth/login",
+        "https://mentoroid-backend-api.up.railway.app/user/auth/login",
         { email, password },
         {
           headers: { "Content-Type": "application/json" },

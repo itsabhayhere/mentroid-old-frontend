@@ -38,7 +38,7 @@ export default function RegisterPage() {
 
     try {
       const response = await axios.post(
-        'https://mentoroid-backend-api.up.railway.app/admin-auth/auth/register',
+        'https://mentoroid-backend-api.up.railway.app/user/auth/register',
         {
           name: formData.fullName,
           email: formData.email,

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import Cookies from "js-cookie";
 import Image from "next/image";
+import {loginUser} from "@/services/auth"
 
 export default function LoginPage() {
   const router = useRouter();
@@ -33,15 +34,7 @@ export default function LoginPage() {
     setErrorMsg("");
 
     try {
-      const response = await axios.post(
-        "https://mentoroid-backend-api.up.railway.app/user/auth/login",
-        { email, password },
-        {
-          headers: { "Content-Type": "application/json" },
-          withCredentials: true,
-        }
-      );
-
+      const response = await loginUser({email, password})
       const data = response.data;
 
       if (data?.message === "Login successful" && data?.user) {

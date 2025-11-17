@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import axios from 'axios';
+import {registerUser} from "@/services/auth"
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -37,16 +38,12 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        'https://mentoroid-backend-api.up.railway.app/user/auth/register',
+      const response = await registerUser(
         {
           name: formData.fullName,
           email: formData.email,
           password: formData.password,
-        },
-        {
-          headers: { 'Content-Type': 'application/json' },
-        }
+        } 
       );
 
       console.log(response.data);

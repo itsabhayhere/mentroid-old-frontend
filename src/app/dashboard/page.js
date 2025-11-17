@@ -19,6 +19,7 @@ import TopBar from "../components/TopBar/TopBar";
 import PopUp from "../components/PopUp/PopUp";
 import WritingCommunication from "./writingandcommunication/WritingCommunication";
 import WritingResult from "./writingandcommunication/result/page";
+import AskAnything from "./(askAnything)/AskAnything";
 
 function DashboardContent() {
   const searchParams = useSearchParams();
@@ -28,17 +29,27 @@ function DashboardContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [podcastTopic, setPodcastTopic] = useState("");
   const [showPopup, setShowPopup] = useState(true);
+  const [user, setUser] = useState(null);
+  const [podcastData, setPodcastData] = useState(null);
 
-  // New state to hold result data
+
   const [resultData, setResultData] = useState({ format: "", topic: "" });
 
-  // Session check
+  // Read user from cookie
   useEffect(() => {
     const userCookie = Cookies.get("user");
+
     if (!userCookie) {
       window.location.href = "/login";
     } else {
-      setIsLoading(false);
+      try {
+        const parsedUser = JSON.parse(userCookie);
+        console.log(parsedUser);
+        setUser(parsedUser);
+        setIsLoading(false);
+      } catch {
+        window.location.href = "/login";
+      }
     }
   }, []);
 
@@ -61,56 +72,85 @@ function DashboardContent() {
   const renderContent = () => {
     switch (active) {
       case "dashboard":
-        return <DashboardScreen />;
+        return <DashboardScreen user={user} />;
+
+      case "ask":
+        return <AskAnything user={user} />;
+
       case "onboarding":
         return <OnboardScreen />;
+
       case "brain":
         return <BrainbattleScreen setActive={handleSetActive} />;
+
       case "quiz":
         return <QuizScreen setActive={handleSetActive} />;
+
       case "explore":
-        return <ExploreSubject />;
-      case "podcast":
-        return <PodcastScreen setActive={handleSetActive} setPodcastTopic={setPodcastTopic} />;
-      case "codingtech":
-        return <CodingTechnology />;
-      case "podcastDetail":
-        return <PodcastDetailScreen topic={podcastTopic} setActive={handleSetActive} />;
+        return <ExploreSubject user={user} />;
+
       case "subjectChat":
-        return <SubjectChatScreen subject={selectedSubject} setActive={handleSetActive} />;
-      case "summarize":
-        return <SummarizerScreen setActive={handleSetActive} />;
-      case "summarizeView":
-        return <SummarizeScreen setActive={handleSetActive} />;
-        case "writingcomm":
+        return <SubjectChatScreen subject={selectedSubject} user={user} setActive={handleSetActive} />;
+
+        case "podcast":
           return (
-            <WritingCommunication
-              onSubmit={(format, topic) => {
-                setResultData({ format, topic });
-                setActive("writingResult"); // switch to result screen
-              }}
+            <PodcastScreen
+              setActive={handleSetActive}
+              setPodcastTopic={setPodcastTopic}
+              setPodcastData={setPodcastData} // <--- pass it here
+              user={user}
             />
           );
-        
-        case "writingResult":
-          return <WritingResult data={resultData} />;
-        
+          case "podcastDetail":
+            return (
+              <PodcastDetailScreen
+                data={podcastData} // <--- pass the podcast metadata
+                setActive={handleSetActive}
+                user={user}
+              />
+            )
+      case "summarize":
+        return <SummarizerScreen setActive={handleSetActive} />;
+
+      case "summarizeView":
+        return <SummarizeScreen setActive={handleSetActive} />;
+
+      case "codingtech":
+        return <CodingTechnology />;
+
+      case "writingcomm":
+        return (
+          <WritingCommunication
+            onSubmit={(format, topic) => {
+              setResultData({ format, topic });
+              setActive("writingResult");
+            }}
+          />
+        );
+
+      case "writingResult":
+        return <WritingResult data={resultData} user={user} />;
+
       default:
         return <div className="text-xl p-8">Coming soon...</div>;
     }
   };
 
-  if (isLoading) {
-    return <div className="flex items-center justify-center h-screen text-lg">Checking session...</div>;
+  if (isLoading || !user) {
+    return (
+      <div className="flex items-center justify-center h-screen text-lg">
+        Checking session...
+      </div>
+    );
   }
 
   return (
     <div className="flex h-screen bg-[#FFFFFF] text-black overflow-hidden">
-      <Sidebar active={active} setActive={handleSetActive} />
+      <Sidebar active={active} setActive={handleSetActive} user={user} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
         <div className="flex-shrink-0 p-4 bg-[#FFFFFF]">
-          <TopBar active={active} />
+          <TopBar active={active} user={user} />
         </div>
 
         <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-[#173837] scrollbar-track-transparent">

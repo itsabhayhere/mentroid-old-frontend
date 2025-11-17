@@ -4,7 +4,6 @@ import { useEffect, useState, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Send, Bot, User } from "lucide-react";
 
-export const dynamic = "force-dynamic";
 
 // Component to render formatted markdown-like text
 function FormattedMessage({ text }) {

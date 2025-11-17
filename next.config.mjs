@@ -1,17 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'export', // ✅ Required for static deployment
+  reactStrictMode: true,
   images: {
-    unoptimized: true, // 👈 disables optimization so static export works
+    unoptimized: true,
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**.pinimg.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '**.flaticon.com',
-      },
+      { protocol: 'https', hostname: '**.pinimg.com' },
+      { protocol: 'https', hostname: '**.flaticon.com' },
     ],
   },
 };

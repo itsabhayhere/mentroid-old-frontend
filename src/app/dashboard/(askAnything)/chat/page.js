@@ -1,104 +1,36 @@
 "use client";
 
+export const dynamic = "force-dynamic";
+
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { Send, Bot, User } from "lucide-react";
 
 // Component to render formatted markdown-like text
 function FormattedMessage({ text }) {
-  // Convert markdown-like syntax to JSX
-  const formatMarkdown = (content) => {
-    const lines = content.split('\n');
-    const elements = [];
-    let key = 0;
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      
-      // Skip empty lines
-      if (!line.trim()) {
-        elements.push(<br key={key++} />);
-        continue;
-      }
-
-      // Headers
-      if (line.startsWith('###')) {
-        elements.push(
-          <h3 key={key++} className="text-lg font-semibold mt-4 mb-2 text-slate-800">
-            {line.replace(/^###\s*/, '')}
-          </h3>
-        );
-      } else if (line.startsWith('##')) {
-        elements.push(
-          <h2 key={key++} className="text-xl font-bold mt-5 mb-3 text-slate-900">
-            {line.replace(/^##\s*/, '')}
-          </h2>
-        );
-      } else if (line.startsWith('#')) {
-        elements.push(
-          <h1 key={key++} className="text-2xl font-bold mt-6 mb-4 text-slate-900">
-            {line.replace(/^#\s*/, '')}
-          </h1>
-        );
-      }
-      // Bullet points
-      else if (line.trim().startsWith('-')) {
-        const content = line.replace(/^-\s*/, '');
-        elements.push(
-          <li key={key++} className="ml-4 mb-1">
-            {formatInlineMarkdown(content)}
-          </li>
-        );
-      }
-      // Numbered lists
-      else if (/^\d+\./.test(line.trim())) {
-        const content = line.replace(/^\d+\.\s*/, '');
-        elements.push(
-          <li key={key++} className="ml-4 mb-1 list-decimal">
-            {formatInlineMarkdown(content)}
-          </li>
-        );
-      }
-      // Regular paragraph
-      else {
-        elements.push(
-          <p key={key++} className="mb-2">
-            {formatInlineMarkdown(line)}
-          </p>
-        );
-      }
-    }
-
-    return elements;
-  };
-
-  // Format inline markdown (bold, italic, code)
   const formatInlineMarkdown = (text) => {
     const parts = [];
-    let current = '';
+    let current = "";
     let i = 0;
 
     while (i < text.length) {
-      // Bold **text**
-      if (text.substr(i, 2) === '**') {
+      if (text.substr(i, 2) === "**") {
         if (current) parts.push(current);
-        current = '';
+        current = "";
         i += 2;
-        let boldText = '';
-        while (i < text.length && text.substr(i, 2) !== '**') {
+        let boldText = "";
+        while (i < text.length && text.substr(i, 2) !== "**") {
           boldText += text[i];
           i++;
         }
         parts.push(<strong key={i} className="font-semibold">{boldText}</strong>);
         i += 2;
-      }
-      // Code `text`
-      else if (text[i] === '`') {
+      } else if (text[i] === "`") {
         if (current) parts.push(current);
-        current = '';
+        current = "";
         i++;
-        let codeText = '';
-        while (i < text.length && text[i] !== '`') {
+        let codeText = "";
+        while (i < text.length && text[i] !== "`") {
           codeText += text[i];
           i++;
         }
@@ -108,8 +40,7 @@ function FormattedMessage({ text }) {
           </code>
         );
         i++;
-      }
-      else {
+      } else {
         current += text[i];
         i++;
       }
@@ -117,6 +48,60 @@ function FormattedMessage({ text }) {
 
     if (current) parts.push(current);
     return parts.length > 0 ? parts : text;
+  };
+
+  const formatMarkdown = (content) => {
+    const lines = content.split("\n");
+    const elements = [];
+    let key = 0;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line.trim()) {
+        elements.push(<br key={key++} />);
+        continue;
+      }
+
+      if (line.startsWith("###")) {
+        elements.push(
+          <h3 key={key++} className="text-lg font-semibold mt-4 mb-2 text-slate-800">
+            {line.replace(/^###\s*/, "")}
+          </h3>
+        );
+      } else if (line.startsWith("##")) {
+        elements.push(
+          <h2 key={key++} className="text-xl font-bold mt-5 mb-3 text-slate-900">
+            {line.replace(/^##\s*/, "")}
+          </h2>
+        );
+      } else if (line.startsWith("#")) {
+        elements.push(
+          <h1 key={key++} className="text-2xl font-bold mt-6 mb-4 text-slate-900">
+            {line.replace(/^#\s*/, "")}
+          </h1>
+        );
+      } else if (line.trim().startsWith("-")) {
+        elements.push(
+          <li key={key++} className="ml-4 mb-1">
+            {formatInlineMarkdown(line.replace(/^- /, ""))}
+          </li>
+        );
+      } else if (/^\d+\./.test(line.trim())) {
+        elements.push(
+          <li key={key++} className="ml-4 mb-1 list-decimal">
+            {formatInlineMarkdown(line.replace(/^\d+\.\s*/, ""))}
+          </li>
+        );
+      } else {
+        elements.push(
+          <p key={key++} className="mb-2">
+            {formatInlineMarkdown(line)}
+          </p>
+        );
+      }
+    }
+
+    return elements;
   };
 
   return <div className="formatted-content">{formatMarkdown(text)}</div>;
@@ -133,34 +118,6 @@ export default function ChatPage() {
 
   const chatEndRef = useRef(null);
 
-  // Format text to add proper spacing and structure
-  const formatText = (text) => {
-    return text
-      // Add space before capital letters (for camelCase/PascalCase text)
-      .replace(/([a-z])([A-Z])/g, '$1 $2')
-      // Add space after periods if not already present
-      .replace(/\.([A-Z])/g, '. $1')
-      // Add space after commas if not already present
-      .replace(/,([A-Z])/g, ', $1')
-      // Fix markdown headers (## Title -> ## Title with proper spacing)
-      .replace(/##([A-Za-z])/g, '## $1')
-      .replace(/###([A-Za-z])/g, '### $1')
-      // Add space after colons if not present
-      .replace(/:([A-Z])/g, ': $1')
-      // Fix numbered lists
-      .replace(/(\d+)\.([A-Z])/g, '$1. $2')
-      // Fix bullet points
-      .replace(/-\*\*([A-Za-z])/g, '- **$1')
-      // Add newlines before headers
-      .replace(/(#{1,3})\s/g, '\n\n$1 ')
-      // Add newlines after headers
-      .replace(/(#{1,3}[^\n]+)/g, '$1\n')
-      // Fix bold markdown spacing
-      .replace(/\*\*([A-Za-z])/g, '**$1')
-      .replace(/([A-Za-z])\*\*/g, '$1**');
-  };
-
-  // Auto-trigger initial chat
   useEffect(() => {
     if (initialMsg) {
       setInput(initialMsg);
@@ -168,22 +125,32 @@ export default function ChatPage() {
     }
   }, [initialMsg]);
 
-  // Auto-scroll to bottom
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, streamText]);
 
+  const formatText = (text) => {
+    return text
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/\.([A-Z])/g, ". $1")
+      .replace(/,([A-Z])/g, ", $1")
+      .replace(/##([A-Za-z])/g, "## $1")
+      .replace(/###([A-Za-z])/g, "### $1")
+      .replace(/:([A-Z])/g, ": $1")
+      .replace(/(\d+)\.([A-Z])/g, "$1. $2")
+      .replace(/(#{1,3})\s/g, "\n\n$1 ")
+      .replace(/(#{1,3}[^\n]+)/g, "$1\n");
+  };
+
   const sendMessage = async (text) => {
     if (!text.trim() || isStreaming) return;
 
-    // Add user message
     setMessages((prev) => [...prev, { role: "user", text }]);
     setInput("");
     setStreamText("");
     setIsStreaming(true);
 
     try {
-      // Send message to backend
       const response = await fetch("/api/stream", {
         method: "POST",
         body: JSON.stringify({
@@ -195,7 +162,9 @@ export default function ChatPage() {
         }),
       });
 
-      const reader = response.body.getReader();
+      const reader = response.body?.getReader();
+      if (!reader) throw new Error("No response reader found");
+
       const decoder = new TextDecoder();
       let aiResponse = "";
       let buffer = "";
@@ -203,28 +172,15 @@ export default function ChatPage() {
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
-
-        // Decode the chunk and add to buffer
         buffer += decoder.decode(value, { stream: true });
 
-        // Split by newlines to process complete SSE messages
-        const lines = buffer.split('\n');
-        
-        // Keep the last incomplete line in the buffer
+        const lines = buffer.split("\n");
         buffer = lines.pop() || "";
 
-        // Process each complete line
         for (const line of lines) {
-          if (line.trim() === '') continue;
-          
-          // Remove "data:" prefix and clean the text
-          let cleanText = line
-            .replace(/^data:\s*/i, "")
-            .replace(/<\|NEWLINE\|>/g, "\n")
-            .trim();
-
+          if (!line.trim()) continue;
+          let cleanText = line.replace(/^data:\s*/i, "").replace(/<\|NEWLINE\|>/g, "\n").trim();
           if (cleanText) {
-            // Add spacing and formatting
             cleanText = formatText(cleanText);
             aiResponse += cleanText;
             setStreamText((prev) => prev + cleanText);
@@ -232,13 +188,8 @@ export default function ChatPage() {
         }
       }
 
-      // Process any remaining buffer content
       if (buffer.trim()) {
-        let cleanText = buffer
-          .replace(/^data:\s*/i, "")
-          .replace(/<\|NEWLINE\|>/g, "\n")
-          .trim();
-        
+        let cleanText = buffer.replace(/^data:\s*/i, "").replace(/<\|NEWLINE\|>/g, "\n").trim();
         if (cleanText) {
           cleanText = formatText(cleanText);
           aiResponse += cleanText;
@@ -246,15 +197,11 @@ export default function ChatPage() {
         }
       }
 
-      // Save final AI response
       setMessages((prev) => [...prev, { role: "assistant", text: aiResponse }]);
       setStreamText("");
-    } catch (error) {
-      console.error("Error sending message:", error);
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", text: "Sorry, I encountered an error. Please try again." },
-      ]);
+    } catch (err) {
+      console.error("Error sending message:", err);
+      setMessages((prev) => [...prev, { role: "assistant", text: "Sorry, something went wrong. Please try again." }]);
     } finally {
       setIsStreaming(false);
     }
@@ -285,49 +232,28 @@ export default function ChatPage() {
       {/* Chat Window */}
       <div className="flex-grow overflow-y-auto px-4 py-6">
         <div className="max-w-4xl mx-auto space-y-6">
-          {/* Welcome Message */}
           {messages.length === 0 && !streamText && (
             <div className="text-center py-12">
               <div className="w-16 h-16 bg-gradient-to-br from-teal-600 to-teal-700 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
                 <Bot className="w-9 h-9 text-white" />
               </div>
-              <h2 className="text-2xl font-semibold text-slate-800 mb-2">
-                Welcome to Mentoroid AI
-              </h2>
-              <p className="text-slate-600 max-w-md mx-auto">
-                Ask me anything and I'll help you with detailed, thoughtful responses.
-              </p>
+              <h2 className="text-2xl font-semibold text-slate-800 mb-2">Welcome to Mentoroid AI</h2>
+              <p className="text-slate-600 max-w-md mx-auto">Ask me anything and I'll help you with detailed, thoughtful responses.</p>
             </div>
           )}
 
-          {/* Messages */}
           {messages.map((m, i) => (
-            <div
-              key={i}
-              className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}
-            >
+            <div key={i} className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
               {m.role === "assistant" && (
                 <div className="w-8 h-8 bg-gradient-to-br from-teal-600 to-teal-700 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
                   <Bot className="w-5 h-5 text-white" />
                 </div>
               )}
-              
-              <div
-                className={`max-w-[75%] rounded-2xl px-4 py-3 shadow-sm ${
-                  m.role === "user"
-                    ? "bg-gradient-to-br from-teal-600 to-teal-700 text-white"
-                    : "bg-white text-slate-800 border border-slate-200"
-                }`}
-              >
+              <div className={`max-w-[75%] rounded-2xl px-4 py-3 shadow-sm ${m.role === "user" ? "bg-gradient-to-br from-teal-600 to-teal-700 text-white" : "bg-white text-slate-800 border border-slate-200"}`}>
                 <div className="whitespace-pre-wrap break-words leading-relaxed prose prose-sm max-w-none">
-                  {m.role === "assistant" ? (
-                    <FormattedMessage text={m.text} />
-                  ) : (
-                    m.text
-                  )}
+                  {m.role === "assistant" ? <FormattedMessage text={m.text} /> : m.text}
                 </div>
               </div>
-
               {m.role === "user" && (
                 <div className="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
                   <User className="w-5 h-5 text-white" />
@@ -336,7 +262,6 @@ export default function ChatPage() {
             </div>
           ))}
 
-          {/* Live Streaming Text */}
           {streamText && (
             <div className="flex gap-3 justify-start">
               <div className="w-8 h-8 bg-gradient-to-br from-teal-600 to-teal-700 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
@@ -355,7 +280,7 @@ export default function ChatPage() {
         </div>
       </div>
 
-      {/* Input Box */}
+      {/* Input */}
       <div className="bg-white border-t border-slate-200 px-4 py-4 shadow-lg">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-end gap-3 bg-slate-50 rounded-2xl border border-slate-200 p-2 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 transition-all">
@@ -366,12 +291,8 @@ export default function ChatPage() {
               disabled={isStreaming}
               className="flex-grow bg-transparent outline-none px-3 py-2 resize-none max-h-32 text-slate-800 placeholder-slate-400 disabled:opacity-50"
               placeholder="Type your message here..."
-              rows="1"
-              style={{
-                minHeight: "40px",
-                maxHeight: "128px",
-                overflowY: "auto",
-              }}
+              rows={1}
+              style={{ minHeight: 40, maxHeight: 128, overflowY: "auto" }}
             />
             <button
               onClick={() => sendMessage(input)}
@@ -381,9 +302,7 @@ export default function ChatPage() {
               <Send className="w-5 h-5" />
             </button>
           </div>
-          <p className="text-xs text-slate-500 mt-2 text-center">
-            Press Enter to send, Shift+Enter for new line
-          </p>
+          <p className="text-xs text-slate-500 mt-2 text-center">Press Enter to send, Shift+Enter for new line</p>
         </div>
       </div>
     </div>

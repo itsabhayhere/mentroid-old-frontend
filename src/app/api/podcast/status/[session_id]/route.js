@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic"; // <--- Add this at the top
+
 import axios from "axios";
 
 export async function GET(req, context) {

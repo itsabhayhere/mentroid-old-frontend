@@ -1,9 +1,11 @@
 // File path: src/app/api/podcast/script/[session_id]/route.js
 
+export const dynamic = "force-dynamic"; // <--- Add this line
+
 import axios from "axios";
 
 export async function GET(req, context) {
-  const params = await context.params;
+  const params = context.params;
   const session_id = params?.session_id;
 
   console.log("Script API called with session_id:", session_id);
@@ -21,20 +23,20 @@ export async function GET(req, context) {
   try {
     const res = await axios.get(backendUrl, {
       headers: {
-        'Accept': 'text/plain, application/json, */*'
-      }
+        "Accept": "text/plain, application/json, */*",
+      },
     });
 
     console.log("Backend response status:", res.status);
     console.log("Backend response data:", res.data);
 
-    // Return the script as plain text or JSON
     return new Response(
-      typeof res.data === 'string' ? res.data : JSON.stringify(res.data),
+      typeof res.data === "string" ? res.data : JSON.stringify(res.data),
       {
         status: 200,
-        headers: { 
-          "Content-Type": typeof res.data === 'string' ? "text/plain" : "application/json"
+        headers: {
+          "Content-Type":
+            typeof res.data === "string" ? "text/plain" : "application/json",
         },
       }
     );

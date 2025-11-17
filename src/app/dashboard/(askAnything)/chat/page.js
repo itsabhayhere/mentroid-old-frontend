@@ -1,10 +1,10 @@
 "use client";
 
-export const dynamic = "force-dynamic";
-
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Send, Bot, User } from "lucide-react";
+
+export const dynamic = "force-dynamic";
 
 // Component to render formatted markdown-like text
 function FormattedMessage({ text }) {
@@ -55,50 +55,18 @@ function FormattedMessage({ text }) {
     const elements = [];
     let key = 0;
 
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
+    for (let line of lines) {
       if (!line.trim()) {
         elements.push(<br key={key++} />);
         continue;
       }
 
-      if (line.startsWith("###")) {
-        elements.push(
-          <h3 key={key++} className="text-lg font-semibold mt-4 mb-2 text-slate-800">
-            {line.replace(/^###\s*/, "")}
-          </h3>
-        );
-      } else if (line.startsWith("##")) {
-        elements.push(
-          <h2 key={key++} className="text-xl font-bold mt-5 mb-3 text-slate-900">
-            {line.replace(/^##\s*/, "")}
-          </h2>
-        );
-      } else if (line.startsWith("#")) {
-        elements.push(
-          <h1 key={key++} className="text-2xl font-bold mt-6 mb-4 text-slate-900">
-            {line.replace(/^#\s*/, "")}
-          </h1>
-        );
-      } else if (line.trim().startsWith("-")) {
-        elements.push(
-          <li key={key++} className="ml-4 mb-1">
-            {formatInlineMarkdown(line.replace(/^- /, ""))}
-          </li>
-        );
-      } else if (/^\d+\./.test(line.trim())) {
-        elements.push(
-          <li key={key++} className="ml-4 mb-1 list-decimal">
-            {formatInlineMarkdown(line.replace(/^\d+\.\s*/, ""))}
-          </li>
-        );
-      } else {
-        elements.push(
-          <p key={key++} className="mb-2">
-            {formatInlineMarkdown(line)}
-          </p>
-        );
-      }
+      if (line.startsWith("###")) elements.push(<h3 key={key++} className="text-lg font-semibold mt-4 mb-2 text-slate-800">{line.replace(/^###\s*/, "")}</h3>);
+      else if (line.startsWith("##")) elements.push(<h2 key={key++} className="text-xl font-bold mt-5 mb-3 text-slate-900">{line.replace(/^##\s*/, "")}</h2>);
+      else if (line.startsWith("#")) elements.push(<h1 key={key++} className="text-2xl font-bold mt-6 mb-4 text-slate-900">{line.replace(/^#\s*/, "")}</h1>);
+      else if (/^\d+\./.test(line.trim())) elements.push(<li key={key++} className="ml-4 mb-1 list-decimal">{formatInlineMarkdown(line.replace(/^\d+\.\s*/, ""))}</li>);
+      else if (line.trim().startsWith("-")) elements.push(<li key={key++} className="ml-4 mb-1">{formatInlineMarkdown(line.replace(/^- /, ""))}</li>);
+      else elements.push(<p key={key++} className="mb-2">{formatInlineMarkdown(line)}</p>);
     }
 
     return elements;
@@ -107,7 +75,7 @@ function FormattedMessage({ text }) {
   return <div className="formatted-content">{formatMarkdown(text)}</div>;
 }
 
-export default function ChatPage() {
+function ChatComponent() {
   const searchParams = useSearchParams();
   const initialMsg = searchParams.get("msg") || "";
 
@@ -130,22 +98,21 @@ export default function ChatPage() {
   }, [messages, streamText]);
 
   const formatText = (text) => {
-    return text
-      .replace(/([a-z])([A-Z])/g, "$1 $2")
-      .replace(/\.([A-Z])/g, ". $1")
-      .replace(/,([A-Z])/g, ", $1")
-      .replace(/##([A-Za-z])/g, "## $1")
-      .replace(/###([A-Za-z])/g, "### $1")
-      .replace(/:([A-Z])/g, ": $1")
-      .replace(/(\d+)\.([A-Z])/g, "$1. $2")
-      .replace(/(#{1,3})\s/g, "\n\n$1 ")
-      .replace(/(#{1,3}[^\n]+)/g, "$1\n");
+    return text.replace(/([a-z])([A-Z])/g, "$1 $2")
+               .replace(/\.([A-Z])/g, ". $1")
+               .replace(/,([A-Z])/g, ", $1")
+               .replace(/##([A-Za-z])/g, "## $1")
+               .replace(/###([A-Za-z])/g, "### $1")
+               .replace(/:([A-Z])/g, ": $1")
+               .replace(/(\d+)\.([A-Z])/g, "$1. $2")
+               .replace(/(#{1,3})\s/g, "\n\n$1 ")
+               .replace(/(#{1,3}[^\n]+)/g, "$1\n");
   };
 
   const sendMessage = async (text) => {
     if (!text.trim() || isStreaming) return;
 
-    setMessages((prev) => [...prev, { role: "user", text }]);
+    setMessages(prev => [...prev, { role: "user", text }]);
     setInput("");
     setStreamText("");
     setIsStreaming(true);
@@ -153,13 +120,7 @@ export default function ChatPage() {
     try {
       const response = await fetch("/api/stream", {
         method: "POST",
-        body: JSON.stringify({
-          message: text,
-          user_id: "user_12345",
-          subject: "General",
-          topic: "",
-          websearch: false,
-        }),
+        body: JSON.stringify({ message: text, user_id: "user_12345", subject: "General", topic: "", websearch: false }),
       });
 
       const reader = response.body?.getReader();
@@ -172,8 +133,8 @@ export default function ChatPage() {
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
-        buffer += decoder.decode(value, { stream: true });
 
+        buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() || "";
 
@@ -183,7 +144,7 @@ export default function ChatPage() {
           if (cleanText) {
             cleanText = formatText(cleanText);
             aiResponse += cleanText;
-            setStreamText((prev) => prev + cleanText);
+            setStreamText(prev => prev + cleanText);
           }
         }
       }
@@ -193,15 +154,15 @@ export default function ChatPage() {
         if (cleanText) {
           cleanText = formatText(cleanText);
           aiResponse += cleanText;
-          setStreamText((prev) => prev + cleanText);
+          setStreamText(prev => prev + cleanText);
         }
       }
 
-      setMessages((prev) => [...prev, { role: "assistant", text: aiResponse }]);
+      setMessages(prev => [...prev, { role: "assistant", text: aiResponse }]);
       setStreamText("");
     } catch (err) {
       console.error("Error sending message:", err);
-      setMessages((prev) => [...prev, { role: "assistant", text: "Sorry, something went wrong. Please try again." }]);
+      setMessages(prev => [...prev, { role: "assistant", text: "Sorry, something went wrong. Please try again." }]);
     } finally {
       setIsStreaming(false);
     }
@@ -244,21 +205,11 @@ export default function ChatPage() {
 
           {messages.map((m, i) => (
             <div key={i} className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              {m.role === "assistant" && (
-                <div className="w-8 h-8 bg-gradient-to-br from-teal-600 to-teal-700 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <Bot className="w-5 h-5 text-white" />
-                </div>
-              )}
+              {m.role === "assistant" && <div className="w-8 h-8 bg-gradient-to-br from-teal-600 to-teal-700 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm"><Bot className="w-5 h-5 text-white" /></div>}
               <div className={`max-w-[75%] rounded-2xl px-4 py-3 shadow-sm ${m.role === "user" ? "bg-gradient-to-br from-teal-600 to-teal-700 text-white" : "bg-white text-slate-800 border border-slate-200"}`}>
-                <div className="whitespace-pre-wrap break-words leading-relaxed prose prose-sm max-w-none">
-                  {m.role === "assistant" ? <FormattedMessage text={m.text} /> : m.text}
-                </div>
+                <div className="whitespace-pre-wrap break-words leading-relaxed prose prose-sm max-w-none">{m.role === "assistant" ? <FormattedMessage text={m.text} /> : m.text}</div>
               </div>
-              {m.role === "user" && (
-                <div className="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <User className="w-5 h-5 text-white" />
-                </div>
-              )}
+              {m.role === "user" && <div className="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm"><User className="w-5 h-5 text-white" /></div>}
             </div>
           ))}
 
@@ -306,5 +257,13 @@ export default function ChatPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ChatPageWrapper() {
+  return (
+    <Suspense fallback={<div className="p-6 text-center">Loading chat...</div>}>
+      <ChatComponent />
+    </Suspense>
   );
 }

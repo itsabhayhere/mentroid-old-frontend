@@ -1,6 +1,5 @@
 // File path: src/app/api/podcast/script/[session_id]/route.js
 
-export const dynamic = "force-dynamic"; // <--- Add this line
 
 import axios from "axios";
 

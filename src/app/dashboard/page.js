@@ -20,6 +20,7 @@ import PopUp from "../components/PopUp/PopUp";
 import WritingCommunication from "./writingandcommunication/WritingCommunication";
 import WritingResult from "./writingandcommunication/result/page";
 import AskAnything from "./(askAnything)/AskAnything";
+import QuizResultsScreen from "./(brainbattle)/QuizResultsScreen"
 
 function DashboardContent() {
   const searchParams = useSearchParams();
@@ -82,7 +83,8 @@ function DashboardContent() {
 
       case "brain":
         return <BrainbattleScreen setActive={handleSetActive} />;
-
+      case "results" :
+       return  <QuizResultsScreen setActive={setActive} />
       case "quiz":
         return <QuizScreen setActive={handleSetActive} />;
 
@@ -130,7 +132,7 @@ function DashboardContent() {
 
       case "writingResult":
         return <WritingResult data={resultData} user={user} />;
-
+      
       default:
         return <div className="text-xl p-8">Coming soon...</div>;
     }

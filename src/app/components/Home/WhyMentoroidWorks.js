@@ -33,7 +33,7 @@ export default function WhyMentoroidWorks() {
 
   return (
     <section className="w-full bg-white dark:bg-zinc-950 py-16 md:py-24 px-6 md:px-12">
-      <div className="max-w-7xl mx-auto">
+      <div className="">
         <div className="text-center mb-10 md:mb-14">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-zinc-900 dark:text-white">
             Why MentoroidAI Works

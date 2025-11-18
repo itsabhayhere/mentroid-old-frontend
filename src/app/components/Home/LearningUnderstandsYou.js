@@ -16,46 +16,46 @@ export default function LearningUnderstandsYou() {
   const features = [
     {
       id: 1,
-      title: "Fear of English & Grammar",
-      desc: "AI language buddy corrects & coaches gently — in Hindi & English.",
+      title: "Your Weaknesses Don’t Stay Weak",
+      desc: "MentoroidAI detects exactly where you struggle — whether it’s fractions in math, grammar rules in English, or tricky science ideas — and builds a personalized path to fix them.",
       icon: (
         <BookOpenCheck className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
       ),
     },
     {
       id: 2,
-      title: "Science & Maths Feel Abstract",
-      desc: "Adaptive flashcards, analogies & visuals make ideas click.",
+      title: "Lessons Explained the Way YOU Learn",
+      desc: "Whether science or maths feel abstract, MentoroidAI adapts explanation style using analogies, visuals, diagrams, Hinglish breakdowns, adaptive flashcards, and story-based examples.",
       icon: (
         <FlaskConical className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
       ),
     },
     {
       id: 3,
-      title: "No Personalized Path",
-      desc: "AI detects weak spots (like 'fractions') & adjusts your plan.",
+      title: "Your Daily Plan, Built Just for You",
+      desc: "From ‘Revise Photosynthesis’ to ‘5-minute Algebra Booster’, Today’s Learning Plan adjusts to your performance. Slow day → lighter tasks. Focused day → more challenges.",
       icon: <Route className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />,
     },
     {
       id: 4,
-      title: "Exam-Focused Learning",
-      desc: "Converts chapters to quizzes, summaries, podcasts for real understanding.",
+      title: "Revision That Fits Your Attention Span",
+      desc: "Chapters turn into mini quizzes, summaries, flashcards, podcasts, and even mini-games so you stay focused without feeling overwhelmed.",
       icon: (
         <ClipboardList className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
       ),
     },
     {
       id: 5,
-      title: "Short Attention Span",
-      desc: "Turns content into mini games & story explainers.",
+      title: "Adaptive Practice That Adjusts to You",
+      desc: "Get a question wrong? Difficulty drops. Get it right? Difficulty increases. The app adapts in real time so you never feel overwhelmed or under-challenged.",
       icon: (
         <Gamepad2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
       ),
     },
     {
       id: 6,
-      title: "Language Barriers",
-      desc: "Every tool bilingual (EN/HI), breaking comprehension gaps.",
+      title: "An AI Mentor That Knows You",
+      desc: "Whether you're a visual learner, listener, or someone who needs examples — MentoroidAI reshapes every lesson to match your speed, style, and strengths.",
       icon: (
         <Languages className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
       ),

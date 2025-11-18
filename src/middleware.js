@@ -1,41 +1,33 @@
+// middleware.js (project root)
 import { NextResponse } from "next/server";
 
-export function middleware(request) {
-  const { pathname } = request.nextUrl;
+const protectedRoutes = ["/dashboard", "/profile", "/settings"];
+const publicRoutes = ["/login", "/register", "/"];
 
-  // ✅ Allow static files, APIs, and public assets
-  if (
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/api") ||
-    pathname.startsWith("/favicon.ico") ||
-    pathname.match(/\.(.*)$/)
-  ) {
-    return NextResponse.next();
+export default function middleware(req) {
+  const { pathname } = req.nextUrl;
+
+  const isProtected = protectedRoutes.some((route) =>
+    pathname.startsWith(route)
+  );
+  const isPublic = publicRoutes.some((route) => pathname.startsWith(route));
+
+  // Get the httpOnly cookie (server can read it)
+  const userCookie = req.cookies.get("connect.sid") || req.cookies.get("token");
+
+  if (isProtected && !userCookie) {
+    const loginUrl = new URL("/login", req.url);
+    loginUrl.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(loginUrl);
   }
 
-  // ✅ Read the cookie
-  const userCookie = request.cookies.get("user")?.value;
-  
-  // ✅ Debug logging (remove in production)
- 
-
-  const isLoggedIn = !!userCookie;
-
-  // ✅ Protect auth pages when logged in
-  if (isLoggedIn && ["/", "/login", "/register"].includes(pathname)) {
-    console.log("✅ Redirecting logged-in user to dashboard");
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
-  // ✅ Protect dashboard when not logged in
-  if (!isLoggedIn && pathname.startsWith("/dashboard")) {
-    console.log("❌ Redirecting non-logged-in user to login");
-    return NextResponse.redirect(new URL("/login", request.url));
+  if (isPublic && userCookie && (pathname === "/login" || pathname === "/register")) {
+    return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/", "/login", "/register", "/dashboard/:path*"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };

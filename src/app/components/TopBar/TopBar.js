@@ -1,30 +1,25 @@
+// src/components/TopBar/TopBar.jsx  (ya jahan bhi hai)
+
 "use client";
 
-import { useEffect, useState } from "react";
-import Cookies from "js-cookie";
-import CodingTechnology from "@/app/dashboard/(codingTechnology)/CodingTechnology";
+import { useAuth } from "../../../app/context/AuthContext";
 
 export default function TopBar({ active }) {
-  const [userName, setUserName] = useState("Admin");
+  const { user, logout } = useAuth(); // ← Real user + logout from context
 
-  useEffect(() => {
-    const userCookie = Cookies.get("user");
-    if (userCookie) {
-      try {
-        const user = JSON.parse(userCookie);
-        if (user.name) setUserName(user.name);
-      } catch (err) {
-        console.error("Error parsing user cookie:", err);
-      }
+  // Agar user nahi hai (rare case), fallback name
+  const userName = user?.name || user?.email?.split("@")[0] || "User";
+
+  // Proper logout function
+  const handleLogout = async () => {
+    try {
+      await logout(); // Backend se cookie clear karega
+      // No need for window.location — AuthContext + middleware handle karega
+    } catch (err) {
+      console.error("Logout failed:", err);
     }
-  }, []);
-
-  const handleLogout = () => {
-    Cookies.remove("user");
-    window.location.href = "/login";
   };
 
-  // 🧠 Nicely formatted label for each section
   const sectionLabels = {
     dashboard: "Dashboard",
     onboarding: "Onboarding",
@@ -37,23 +32,23 @@ export default function TopBar({ active }) {
     summarize: "Summarizer",
     summarizeView: "Summary View",
     codingtech: "Coding & Technology",
-    writingcomm :"Writing Communication"
+    writingcomm: "Writing Communication",
+    writingResult: "Writing Result",
+    ask: "Ask Anything",
   };
 
   const currentSection = sectionLabels[active] || "Dashboard";
 
   return (
     <div className="w-full bg-white flex items-center justify-between px-10 py-4 shadow-md rounded-[16px]">
-      {/* Left section - Current section + Plan */}
+      {/* Left - Current Section */}
       <div className="flex items-center gap-4">
         <h2 className="text-lg font-semibold text-[#0B3D91]">
           {currentSection}
         </h2>
-
-      
       </div>
 
-      {/* Right section - Greeting + Logout */}
+      {/* Right - Greeting + Logout */}
       <div className="flex items-center gap-5">
         <div className="flex items-center gap-2">
           <svg
@@ -81,9 +76,10 @@ export default function TopBar({ active }) {
             Hello <span className="font-semibold text-[#0B3D91]">{userName}</span>
           </p>
         </div>
+
         <button
           onClick={handleLogout}
-          className="text-sm font-semibold text-white bg-[#0B3D91] px-5 py-2 rounded-lg hover:bg-[#072b6a] transition"
+          className="text-sm font-semibold text-white bg-[#0B3D91] px-5 py-2 rounded-lg hover:bg-[#072b6a] transition duration-200"
         >
           Logout
         </button>

@@ -38,7 +38,7 @@ export default function WhoItsFor() {
 
   return (
     <section className="w-full bg-[#F9FAFB] dark:bg-zinc-950 py-20 px-6 md:px-12 flex flex-col items-center">
-      <div className="max-w-6xl w-full text-center">
+      <div className="w-full text-center">
         {/* Heading */}
         <h2 className="text-4xl md:text-5xl font-extrabold text-zinc-900 dark:text-white mb-12">
           Who <span className="text-emerald-500">It’s For</span>

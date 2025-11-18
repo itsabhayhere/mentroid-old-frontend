@@ -17,7 +17,7 @@ function VerifyOtpInner() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  const API_BASE = "http://localhost:4000/api";
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
   // FIXED: removed TypeScript syntax (e: any)
   const handleVerify = async (e) => {

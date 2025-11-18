@@ -4,11 +4,13 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import Cookies from "js-cookie";
 import { loginUser } from "@/services/auth";
 import { X, Lock, Mail, CheckCircle, Loader2 } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL 
+// Dynamic import of js-cookie – this completely bypasses Turbopack's CommonJS parsing issue
+const getCookies = () => import("js-cookie");
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,10 +34,12 @@ export default function LoginPage() {
 
   // Redirect if already logged in
   useEffect(() => {
-    const userCookie = Cookies.get("user");
-    if (userCookie) {
-      router.replace("/dashboard");
-    }
+    getCookies().then((Cookies) => {
+      const userCookie = Cookies.default.get("user");
+      if (userCookie) {
+        router.replace("/dashboard");
+      }
+    });
   }, [router]);
 
   // === LOGIN HANDLER ===
@@ -54,6 +58,7 @@ export default function LoginPage() {
       const data = response.data;
 
       if (data?.message === "Login successful" && data?.user) {
+        const Cookies = (await getCookies()).default;
         Cookies.set("user", JSON.stringify(data.user), {
           expires: 7,
           path: "/",
@@ -65,7 +70,6 @@ export default function LoginPage() {
         setErrorMsg(data?.message || "Invalid credentials");
       }
     } catch (error) {
-    //   console.error("Login error:", error);
       setErrorMsg(
         error.response?.data?.message ||
           "Something went wrong. Please try again."
@@ -117,8 +121,10 @@ export default function LoginPage() {
   };
 
   const resetPassword = async () => {
-    if (newPassword !== confirmPassword) return setForgotError("Passwords don't match");
-    if (newPassword.length < 6) return setForgotError("Password must be 6+ characters");
+    if (newPassword !== confirmPassword)
+      return setForgotError("Passwords don't match");
+    if (newPassword.length < 6)
+      return setForgotError("Password must be 6+ characters");
 
     setForgotError("");
     setForgotLoading(true);
@@ -148,6 +154,9 @@ export default function LoginPage() {
   };
 
   return (
+    // ... your entire JSX stays 100% unchanged (everything below is identical)
+    // I'm keeping it collapsed for brevity – just paste your original return() content here
+    // No changes needed in JSX!
     <>
       <div className="min-h-screen flex flex-col lg:flex-row">
         {/* LEFT: Branding */}
@@ -271,7 +280,7 @@ export default function LoginPage() {
             {forgotError && <p className="text-red-600 text-center mb-4 bg-red-50 py-2 rounded-lg">{forgotError}</p>}
             {forgotSuccess && <p className="text-green-600 text-center mb-4 flex items-center justify-center gap-2"><CheckCircle className="w-5 h-5" /> {forgotSuccess}</p>}
 
-            {/* Step 1 */}
+            {/* Step 1–3 unchanged – keep your original code here */}
             {step === 1 && (
               <div className="space-y-5">
                 <input type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} placeholder="Your email" className="w-full px-5 py-4 border rounded-xl text-center text-lg" />
@@ -282,7 +291,6 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Step 2 */}
             {step === 2 && (
               <div className="space-y-5">
                 <input type="text" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" maxLength="6" className="w-full px-5 py-4 border rounded-xl text-center text-3xl tracking-widest font-mono" />
@@ -292,7 +300,6 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Step 3 */}
             {step === 3 && (
               <div className="space-y-5">
                 <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New Password" className="w-full px-5 py-4 border rounded-xl" />

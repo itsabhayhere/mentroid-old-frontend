@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import axios from 'axios';
-import {registerUser} from "@/services/auth"
+import { registerUser } from "@/services/auth"
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -29,25 +29,20 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (formData.password !== formData.confirmPassword) {
       alert('Passwords do not match');
       return;
     }
-
     setLoading(true);
-
     try {
       const response = await registerUser(
         {
           name: formData.fullName,
           email: formData.email,
           password: formData.password,
-        } 
+        }
       );
-
       console.log(response.data);
-
       if (response.data.success || response.data.message?.includes('OTP sent')) {
         const otpSession = {
           allowed: true,
@@ -79,19 +74,18 @@ export default function RegisterPage() {
         <div className="absolute -top-16 -right-16 w-72 h-72 bg-white/10 rounded-full"></div>
 
         <div className="relative z-10 max-w-lg flex flex-col items-center justify-center">
-        <div className="flex flex-col items-start text-left">
-  <h1 className="text-4xl md:text-6xl font-bold mb-4 md:mb-6 leading-tight">
-    Welcome
-    <br />
-    to Mentoroid
-  </h1>
+          <div className="flex flex-col items-start text-left">
+            <h1 className="text-4xl md:text-6xl font-bold mb-4 md:mb-6 leading-tight">
+              Welcome
+              <br />
+              to Mentoroid
+            </h1>
 
-  <p className="text-base md:text-xl opacity-90 leading-tight mb-8">
-    Clarity gives you the blocks & components you need to create a truly
-    professional website.
-  </p>
-</div>
-
+            <p className="text-base md:text-xl opacity-90 leading-tight mb-8">
+              Clarity gives you the blocks & components you need to create a truly
+              professional website.
+            </p>
+          </div>
           {/* Image below text */}
           <Image
             src="/assets/mentoroid.png"
@@ -103,7 +97,6 @@ export default function RegisterPage() {
           />
         </div>
       </div>
-
       {/* Right Section - Form */}
       <div className="w-full md:w-1/2 bg-white p-6 md:p-16 flex flex-col justify-center">
         <div className="max-w-md w-full mx-auto">
@@ -152,7 +145,6 @@ export default function RegisterPage() {
                 required
               />
             </div>
-
             {/* Confirm Password */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Confirm password*</label>
@@ -180,14 +172,12 @@ export default function RegisterPage() {
                 Remember me
               </label>
             </div>
-
             {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
-              className={`w-full ${
-                loading ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
-              } text-white font-semibold py-3 md:py-3.5 rounded-lg transition-all duration-200 mt-2`}
+              className={`w-full ${loading ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
+                } text-white font-semibold py-3 md:py-3.5 rounded-lg transition-all duration-200 mt-2`}
             >
               {loading ? 'Signing Up...' : 'Sign Up'}
             </button>

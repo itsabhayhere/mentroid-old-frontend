@@ -8,7 +8,7 @@ import Cookies from "js-cookie";
 import { loginUser } from "@/services/auth";
 import { X, Lock, Mail, CheckCircle, Loader2 } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL 
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function LoginPage() {
   const router = useRouter();

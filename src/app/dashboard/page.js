@@ -1,8 +1,13 @@
+// src/app/dashboard/page.jsx
+
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import Cookies from "js-cookie";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+
 import Sidebar from "../components/Sidebar";
 import DashboardScreen from "../components/DashboardScreen";
 import OnboardScreen from "./(onboarding)/OnboardingScreen";
@@ -20,39 +25,25 @@ import PopUp from "../components/PopUp/PopUp";
 import WritingCommunication from "./writingandcommunication/WritingCommunication";
 import WritingResult from "./writingandcommunication/result/page";
 import AskAnything from "./(askAnything)/AskAnything";
-import QuizResultsScreen from "./(brainbattle)/QuizResultsScreen"
 
 function DashboardContent() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
   const searchParams = useSearchParams();
 
   const [active, setActive] = useState("dashboard");
   const [selectedSubject, setSelectedSubject] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [podcastTopic, setPodcastTopic] = useState("");
-  const [showPopup, setShowPopup] = useState(true);
-  const [user, setUser] = useState(null);
   const [podcastData, setPodcastData] = useState(null);
-
-
+  const [showPopup, setShowPopup] = useState(true);
   const [resultData, setResultData] = useState({ format: "", topic: "" });
 
-  // Read user from cookie
+  // Redirect to login if not authenticated
   useEffect(() => {
-    const userCookie = Cookies.get("user");
-
-    if (!userCookie) {
-      window.location.href = "/login";
-    } else {
-      try {
-        const parsedUser = JSON.parse(userCookie);
-        console.log(parsedUser);
-        setUser(parsedUser);
-        setIsLoading(false);
-      } catch {
-        window.location.href = "/login";
-      }
+    if (!loading && !user) {
+      router.replace("/login?redirect=/dashboard");
     }
-  }, []);
+  }, [user, loading, router]);
 
   // Handle query params
   useEffect(() => {
@@ -66,11 +57,14 @@ function DashboardContent() {
   const handleSetActive = (value) => {
     setActive(value);
     if (value !== "subjectChat") {
-      window.history.pushState({}, "", `/dashboard?active=${value}`);
+      const url = value === "dashboard" ? "/dashboard" : `/dashboard?active=${value}`;
+      router.push(url);
     }
   };
 
   const renderContent = () => {
+    if (!user) return null;
+
     switch (active) {
       case "dashboard":
         return <DashboardScreen user={user} />;
@@ -79,12 +73,11 @@ function DashboardContent() {
         return <AskAnything user={user} />;
 
       case "onboarding":
-        return <OnboardScreen />;
+        return <OnboardScreen user={user} />;
 
       case "brain":
         return <BrainbattleScreen setActive={handleSetActive} />;
-      case "results" :
-       return  <QuizResultsScreen setActive={setActive} />
+
       case "quiz":
         return <QuizScreen setActive={handleSetActive} />;
 
@@ -92,25 +85,33 @@ function DashboardContent() {
         return <ExploreSubject user={user} />;
 
       case "subjectChat":
-        return <SubjectChatScreen subject={selectedSubject} user={user} setActive={handleSetActive} />;
+        return (
+          <SubjectChatScreen
+            subject={selectedSubject}
+            user={user}
+            setActive={handleSetActive}
+          />
+        );
 
-        case "podcast":
-          return (
-            <PodcastScreen
-              setActive={handleSetActive}
-              setPodcastTopic={setPodcastTopic}
-              setPodcastData={setPodcastData} // <--- pass it here
-              user={user}
-            />
-          );
-          case "podcastDetail":
-            return (
-              <PodcastDetailScreen
-                data={podcastData} // <--- pass the podcast metadata
-                setActive={handleSetActive}
-                user={user}
-              />
-            )
+      case "podcast":
+        return (
+          <PodcastScreen
+            setActive={handleSetActive}
+            setPodcastTopic={setPodcastTopic}
+            setPodcastData={setPodcastData}
+            user={user}
+          />
+        );
+
+      case "podcastDetail":
+        return (
+          <PodcastDetailScreen
+            data={podcastData}
+            setActive={handleSetActive}
+            user={user}
+          />
+        );
+
       case "summarize":
         return <SummarizerScreen setActive={handleSetActive} />;
 
@@ -118,7 +119,7 @@ function DashboardContent() {
         return <SummarizeScreen setActive={handleSetActive} />;
 
       case "codingtech":
-        return <CodingTechnology />;
+        return <CodingTechnology user={user} />;
 
       case "writingcomm":
         return (
@@ -126,22 +127,33 @@ function DashboardContent() {
             onSubmit={(format, topic) => {
               setResultData({ format, topic });
               setActive("writingResult");
+              router.push("/dashboard?active=writingResult");
             }}
           />
         );
 
       case "writingResult":
         return <WritingResult data={resultData} user={user} />;
-      
+
       default:
         return <div className="text-xl p-8">Coming soon...</div>;
     }
   };
 
-  if (isLoading || !user) {
+  // Loading state
+  if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen text-lg">
-        Checking session...
+      <div className="flex items-center justify-center h-screen bg-white">
+        <div className="text-2xl font-medium text-gray-700">Loading your dashboard...</div>
+      </div>
+    );
+  }
+
+  // Not authenticated
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-white">
+        <div className="text-xl text-gray-600">Redirecting to login...</div>
       </div>
     );
   }

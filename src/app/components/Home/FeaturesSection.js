@@ -18,39 +18,41 @@ const FeaturesSection = () => {
   const [activeTab, setActiveTab] = useState("students");
 
   const featuresData = {
+    /* ---------------------- STUDENTS UPDATED CONTENT ---------------------- */
     students: [
       {
         icon: <BookOpen className="w-7 h-7 text-emerald-500" />,
-        title: "Fear of English & Grammar",
-        desc: "AI language buddy corrects & coaches gently — in Hindi & English.",
+        title: "Clarity, Not Confusion",
+        desc: "Every concept explained in 4 styles — plain English, analogies, diagrams & real-life examples so tough concepts click instantly.",
       },
       {
         icon: <Brain className="w-7 h-7 text-emerald-500" />,
-        title: "Science & Maths Feel Abstract",
-        desc: "Adaptive flashcards, analogies & visuals make ideas click.",
-      },
-      {
-        icon: <Sparkles className="w-7 h-7 text-emerald-500" />,
-        title: "No Personalized Path",
-        desc: "AI detects weak spots (like 'fractions') & adjusts your plan.",
-      },
-      {
-        icon: <Target className="w-7 h-7 text-emerald-500" />,
-        title: "Exam-Focused Learning",
-        desc: "Converts chapters to quizzes, summaries & quick revisions.",
-      },
-      {
-        icon: <Gamepad className="w-7 h-7 text-emerald-500" />,
-        title: "Short Attention Span",
-        desc: "Turns content into mini games & story experiences.",
+        title: "Personalized Learning Path",
+        desc: "Smart Tracker™ + Practice Booster™ create adaptive practice, weakness-based revision sets & targeted flashcards.",
       },
       {
         icon: <Languages className="w-7 h-7 text-emerald-500" />,
-        title: "Language Barriers",
-        desc: "Every tool bilingual (EN/HI) — bridging language gaps.",
+        title: "English Confidence Booster",
+        desc: "Sentence Sensei™, SpeakRight AI™, Grammar Guru™ & English Adda help students read, speak & write English fearlessly.",
+      },
+      {
+        icon: <Lightbulb className="w-7 h-7 text-emerald-500" />,
+        title: "Study Smarter, Not Longer",
+        desc: "Heavy chapters turn into summaries, mind maps, flashcards, quizzes, stories & even AI podcasts for faster revision.",
+      },
+      {
+        icon: <Gamepad className="w-7 h-7 text-emerald-500" />,
+        title: "Gamified Learning Experience",
+        desc: "XP, badges, streaks, leaderboards & Brain Battles motivate students to study daily without pressure.",
+      },
+      {
+        icon: <Sparkles className="w-7 h-7 text-emerald-500" />,
+        title: "24/7 Personal AI Mentor",
+        desc: "Step-by-step homework help, doubt solving, Chanakya Mode, visual math & science explanations + daily learning plans.",
       },
     ],
 
+    /* ---------------------- TEACHERS (unchanged) ---------------------- */
     teachers: [
       {
         icon: <ClipboardList className="w-7 h-7 text-emerald-500" />,
@@ -84,6 +86,7 @@ const FeaturesSection = () => {
       },
     ],
 
+    /* ---------------------- PARENTS (unchanged) ---------------------- */
     parents: [
       {
         icon: <Users className="w-7 h-7 text-emerald-500" />,
@@ -125,12 +128,12 @@ const FeaturesSection = () => {
       id="features"
       className="w-full bg-gradient-to-b from-white to-emerald-50 dark:from-zinc-950 dark:to-zinc-900 py-16 sm:py-20 px-4 sm:px-6 md:px-12"
     >
-      <div className="max-w-7xl mx-auto w-full">
+      <div className=" w-full">
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-center text-gray-900 dark:text-white mb-10">
           Who We Empower
         </h2>
 
-        {/* --- Scrollable Tabs --- */}
+        {/* Scrollable Tabs */}
         <div className="flex overflow-x-auto justify-start sm:justify-center gap-3 sm:gap-6 mb-10 scrollbar-hide">
           {["students", "teachers", "parents"].map((tab) => (
             <button
@@ -148,7 +151,7 @@ const FeaturesSection = () => {
           ))}
         </div>
 
-        {/* --- Features Grid --- */}
+        {/* Features Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((feature, index) => (
             <div

@@ -19,13 +19,24 @@ export default function Home() {
   const router = useRouter();
 
   const handleLogin = () => {
-    router.push("/login"); // redirect to your login page route
+    router.push("/login");
+  };
+
+  const handleSignup = () => {
+    router.push("/signup");
   };
 
   return (
     <div className="bg-zinc-50 dark:bg-black font-sans relative">
-      {/* Floating Login Button */}
-      <div className="absolute top-4 right-6 z-50">
+      {/* Floating Login + Signup Buttons */}
+      <div className="absolute top-4 right-6 z-50 flex items-center gap-3">
+        <button
+          onClick={handleSignup}
+          className="px-5 py-2 rounded-full bg-green-600 hover:bg-green-700 text-white font-medium shadow-md transition-all"
+        >
+          Sign Up
+        </button>
+
         <button
           onClick={handleLogin}
           className="px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-md transition-all"

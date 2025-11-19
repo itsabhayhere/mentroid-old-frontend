@@ -15,7 +15,7 @@ export const AuthProvider = ({ children }) => {
       setLoading(true);
 
       // Fetch user from /me endpoint
-      const meRes = await api.get("/user/auth/me");
+      const meRes = await api.get("/user/me");
       const userData = meRes.data.user;
 
       // Fetch profile (optional)

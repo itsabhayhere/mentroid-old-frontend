@@ -8,68 +8,52 @@ const AuthContext = createContext({});
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // initial loading
+  const [loading, setLoading] = useState(true);
 
   const fetchUser = async () => {
     try {
       setLoading(true);
 
-      // Fetch user from /me endpoint
+      // Correct backend route: /api/user/auth/me
       const meRes = await api.get("/user/auth/me");
       const userData = meRes.data.user;
 
-      // Fetch profile (optional)
-      let profileData = {};
-      try {
-        const profileRes = await api.get("/user/profile/get");
-        profileData = profileRes.data.profile || {};
-      } catch (err) {
-        console.log("No profile yet or error fetching profile:", err.message);
-      }
-
-      // Merge user + profile
-      setUser({
-        ...userData,
-        ...profileData,
-      });
+      setUser(userData);
     } catch (err) {
-      console.log("Not logged in or token expired:", err.response?.data || err.message);
+      console.log("Not logged in or token expired");
       setUser(null);
-      Cookies.remove("user"); // cleanup
+      Cookies.remove("user");
     } finally {
       setLoading(false);
     }
   };
 
-  // On mount → check if user is already logged in
   useEffect(() => {
     fetchUser();
   }, []);
 
-  // Login function
+  // Login -> /api/user/auth/login
   const login = async (email, password) => {
     try {
       const res = await api.post("/user/auth/login", { email, password });
-      
-      // Success → refetch user with new session
-      await fetchUser();
 
+      await fetchUser();
       return res.data;
     } catch (error) {
-      throw error; // Let LoginPage handle error message
+      throw error;
     }
   };
 
-  // Logout function
+  // Logout -> /api/user/auth/logout
   const logout = async () => {
     try {
       await api.post("/user/auth/logout");
-    } catch (err) {
-      console.log("Logout API failed (maybe already logged out)");
-    } finally {
+    } catch {}
+
+    finally {
       setUser(null);
       Cookies.remove("user");
-      window.location.href = "/login"; // hard redirect (best for logout)
+      window.location.href = "/login";
     }
   };
 
@@ -80,10 +64,4 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within AuthProvider");
-  }
-  return context;
-};
+export const useAuth = () => useContext(AuthContext);

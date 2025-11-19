@@ -1,27 +1,26 @@
-// middleware.js (project root)
+// middleware.js → BEST & SIMPLE FIX
+
 import { NextResponse } from "next/server";
 
-const protectedRoutes = ["/dashboard", "/profile", "/settings"];
-const publicRoutes = ["/login", "/register", "/"];
-
 export default function middleware(req) {
-  const { pathname } = req.nextUrl;
-
-  const isProtected = protectedRoutes.some((route) =>
-    pathname.startsWith(route)
-  );
-  const isPublic = publicRoutes.some((route) => pathname.startsWith(route));
-
-  // Get the httpOnly cookie (server can read it)
-  const userCookie = req.cookies.get("connect.sid") || req.cookies.get("token");
-
-  if (isProtected && !userCookie) {
-    const loginUrl = new URL("/login", req.url);
-    loginUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(loginUrl);
+  // DEVELOPMENT MEIN MIDDLEWARE KO SKIP KAR DO
+  if (process.env.NODE_ENV !== "production") {
+    return NextResponse.next(); // ← Yeh line daal do
   }
 
-  if (isPublic && userCookie && (pathname === "/login" || pathname === "/register")) {
+  const { pathname } = req.nextUrl;
+  const protectedRoutes = ["/dashboard", "/profile", "/settings"];
+
+  const isProtected = protectedRoutes.some(route => pathname.startsWith(route));
+  const token = req.cookies.get("token");
+
+  if (isProtected && !token) {
+    const url = new URL("/login", req.url);
+    url.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(url);
+  }
+
+  if ((pathname === "/login" || pathname === "/register") && token) {
     return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 

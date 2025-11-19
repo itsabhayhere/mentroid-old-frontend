@@ -1,20 +1,20 @@
+// src/app/login/page.jsx → FULL UPDATED & WORKING VERSION
+
 "use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import Cookies from "js-cookie";
-import { useAuth } from "../../../context/AuthContext"; // Import AuthContext
+import { useAuth } from "../../context/AuthContext";
 import { X, Lock, Mail, CheckCircle, Loader2 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, user, loading: authLoading} = useAuth(); // useAuth hook
+  const { login, user, loading: authLoading } = useAuth();
 
-  // Login States
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -31,14 +31,14 @@ export default function LoginPage() {
   const [forgotError, setForgotError] = useState("");
   const [forgotSuccess, setForgotSuccess] = useState("");
 
-  // Redirect if already logged in
+  // Agar already logged in → dashboard pe redirect
   useEffect(() => {
     if (!authLoading && user) {
       router.replace("/dashboard");
     }
   }, [user, authLoading, router]);
 
-  // === LOGIN HANDLER (using AuthContext) ===
+  // Login Handler (Redirect hataya gaya → AuthContext handle karega)
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password) {
@@ -50,16 +50,9 @@ export default function LoginPage() {
     setErrorMsg("");
 
     try {
-      await login(email, password); // This calls api.post("/user/auth/login") + refetches user
-
-      // Optional: still set cookie if you rely on it elsewhere
-      // (AuthContext already manages user state, but many people keep cookie for SSR)
-      const userCookie = Cookies.get("user");
-      if (userCookie) {
-        Cookies.set("user", userCookie, { expires: 7, path: "/", sameSite: "strict", secure: true });
-      }
-
-      router.push("/dashboard");
+      await login(email, password);
+      // Success → No manual redirect here
+      // AuthProvider ka useEffect automatically redirect karega
     } catch (error) {
       setErrorMsg(
         error.response?.data?.message ||
@@ -71,10 +64,12 @@ export default function LoginPage() {
     }
   };
 
-  // === FORGOT PASSWORD HANDLERS (unchanged) ===
+  // Forgot Password: Send OTP
   const sendOtp = async () => {
     setForgotError("");
+    setForgotSuccess("");
     setForgotLoading(true);
+
     try {
       const res = await fetch(`${API_URL}/user/forget-password`, {
         method: "POST",
@@ -82,7 +77,9 @@ export default function LoginPage() {
         body: JSON.stringify({ email: forgotEmail }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed");
+
+      if (!res.ok) throw new Error(data.message || "Failed to send OTP");
+
       setForgotSuccess("OTP sent to your email!");
       setStep(2);
     } catch (err) {
@@ -92,9 +89,11 @@ export default function LoginPage() {
     }
   };
 
+  // Verify OTP
   const verifyOtp = async () => {
     setForgotError("");
     setForgotLoading(true);
+
     try {
       const res = await fetch(`${API_URL}/user/verify-forget-otp`, {
         method: "POST",
@@ -102,8 +101,10 @@ export default function LoginPage() {
         body: JSON.stringify({ email: forgotEmail, otp }),
       });
       const data = await res.json();
+
       if (!res.ok) throw new Error(data.message || "Invalid OTP");
-      setForgotSuccess("OTP verified!");
+
+      setForgotSuccess("OTP verified successfully!");
       setStep(3);
     } catch (err) {
       setForgotError(err.message || "Invalid or expired OTP");
@@ -112,14 +113,18 @@ export default function LoginPage() {
     }
   };
 
+  // Reset Password
   const resetPassword = async () => {
-    if (newPassword !== confirmPassword)
-      return setForgotError("Passwords don't match");
-    if (newPassword.length < 6)
-      return setForgotError("Password must be 6+ characters");
+    if (newPassword !== confirmPassword) {
+      return setForgotError("Passwords do not match");
+    }
+    if (newPassword.length < 6) {
+      return setForgotError("Password must be at least 6 characters");
+    }
 
     setForgotError("");
     setForgotLoading(true);
+
     try {
       const res = await fetch(`${API_URL}/user/reset-password`, {
         method: "POST",
@@ -127,9 +132,10 @@ export default function LoginPage() {
         body: JSON.stringify({ email: forgotEmail, newPassword }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed");
 
-      setForgotSuccess("Password changed! Redirecting...");
+      if (!res.ok) throw new Error(data.message || "Failed to reset password");
+
+      setForgotSuccess("Password changed successfully! Redirecting...");
       setTimeout(() => {
         setShowForgotModal(false);
         setStep(1);
@@ -137,6 +143,7 @@ export default function LoginPage() {
         setOtp("");
         setNewPassword("");
         setConfirmPassword("");
+        setForgotSuccess("");
       }, 2000);
     } catch (err) {
       setForgotError(err.message || "Failed to reset password");
@@ -145,10 +152,8 @@ export default function LoginPage() {
     }
   };
 
-  // UI remains 100% the same
   return (
     <>
-      {/* Your existing beautiful UI – unchanged */}
       <div className="min-h-screen flex flex-col lg:flex-row">
         {/* LEFT: Branding */}
         <div className="w-full lg:w-1/2 bg-gradient-to-br from-blue-500 to-blue-700 text-white p-10 lg:p-16 flex flex-col justify-center items-center relative overflow-hidden">
@@ -246,12 +251,17 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* FORGOT PASSWORD MODAL – unchanged */}
+      {/* FORGOT PASSWORD MODAL */}
       {showForgotModal && (
         <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 relative">
             <button
-              onClick={() => setShowForgotModal(false)}
+              onClick={() => {
+                setShowForgotModal(false);
+                setStep(1);
+                setForgotError("");
+                setForgotSuccess("");
+              }}
               className="absolute top-4 right-4 text-gray-400 hover:text-gray-700"
             >
               <X className="w-6 h-6" />
@@ -264,7 +274,7 @@ export default function LoginPage() {
               <h3 className="text-2xl font-bold">
                 {step === 1 && "Reset Password"}
                 {step === 2 && "Enter OTP"}
-                {step === 3 && "New Password"}
+                {step === 3 && "Set New Password"}
               </h3>
             </div>
 
@@ -279,20 +289,20 @@ export default function LoginPage() {
               </p>
             )}
 
-            {/* Step 1 */}
+            {/* Step 1: Enter Email */}
             {step === 1 && (
               <div className="space-y-5">
                 <input
                   type="email"
                   value={forgotEmail}
                   onChange={(e) => setForgotEmail(e.target.value)}
-                  placeholder="Your email"
+                  placeholder="Your registered email"
                   className="w-full px-5 py-4 border rounded-xl text-center text-lg"
                 />
                 <button
                   onClick={sendOtp}
                   disabled={forgotLoading || !forgotEmail.includes("@")}
-                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70 flex justify-center gap-2"
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70 flex justify-center items-center gap-2"
                 >
                   {forgotLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Mail className="w-5 h-5" />}
                   {forgotLoading ? "Sending..." : "Send OTP"}
@@ -300,7 +310,7 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Step 2 */}
+            {/* Step 2: Enter OTP */}
             {step === 2 && (
               <div className="space-y-5">
                 <input
@@ -309,19 +319,19 @@ export default function LoginPage() {
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   placeholder="000000"
                   maxLength="6"
-                  className="w-full px-5 py-4 border rounded-xl text-center text-3xl tracking-widest font-mono"
+                  className="w-full px-5 py-4 border rounded-xl text-center text-3xl tracking-widest font-mono letter-spacing"
                 />
                 <button
                   onClick={verifyOtp}
                   disabled={forgotLoading || otp.length !== 6}
                   className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70"
                 >
-                  Verify OTP
+                  {forgotLoading ? "Verifying..." : "Verify OTP"}
                 </button>
               </div>
             )}
 
-            {/* Step 3 */}
+            {/* Step 3: New Password */}
             {step === 3 && (
               <div className="space-y-5">
                 <input

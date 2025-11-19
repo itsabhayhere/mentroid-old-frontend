@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from ".././context//AuthContext";
+import { useAuth } from "../../context//AuthContext";
 import api from "@/lib/axios";
 
 export default function Profile() {

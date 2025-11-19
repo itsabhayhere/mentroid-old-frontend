@@ -5,14 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Cookies from "js-cookie";
-import { useAuth } from "../../context/AuthContext"; // Import AuthContext
+import { useAuth } from "../../../context/AuthContext"; // Import AuthContext
 import { X, Lock, Mail, CheckCircle, Loader2 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, user, loading: authLoading } = useAuth(); // useAuth hook
+  const { login, user, loading: authLoading} = useAuth(); // useAuth hook
 
   // Login States
   const [email, setEmail] = useState("");

@@ -6,7 +6,7 @@ import React, { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../../context/AuthContext"
 
 import Sidebar from "../components/Sidebar";
 import DashboardScreen from "../components/DashboardScreen";
@@ -32,6 +32,7 @@ function DashboardContent() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [showPopup, setShowPopup] = useState(false);
 
   const [active, setActive] = useState("dashboard");
   const [selectedSubject, setSelectedSubject] = useState(null);

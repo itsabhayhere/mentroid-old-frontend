@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useAuth } from "../../../app/context/AuthContext";
+import { useAuth } from "../../../context/AuthContext";
 
 export default function TopBar({ active }) {
   const { user, logout } = useAuth(); // ← Real user + logout from context

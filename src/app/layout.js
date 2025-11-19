@@ -1,6 +1,6 @@
 // src/app/layout.jsx
 import "./globals.css";
-import { AuthProvider } from "../app/context/AuthContext";
+import { AuthProvider } from "../context/AuthContext";
 
 export const metadata = {
   title: "Mentoroid",

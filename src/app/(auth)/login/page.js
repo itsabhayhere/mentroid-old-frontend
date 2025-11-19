@@ -10,7 +10,7 @@ import { useAuth } from "@/context/AuthContext";
 import { X, Lock, Mail, CheckCircle, Loader2 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+//  login page for user 
 export default function LoginPage() {
   const router = useRouter();
   const { login, user, loading: authLoading } = useAuth();

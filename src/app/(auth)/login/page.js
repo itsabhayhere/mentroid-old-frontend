@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Cookies from "js-cookie";
-import { loginUser } from "@/services/auth";
+import { useAuth } from "../../context/AuthContext"; // Import AuthContext
 import { X, Lock, Mail, CheckCircle, Loader2 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login, user, loading: authLoading } = useAuth(); // useAuth hook
 
   // Login States
   const [email, setEmail] = useState("");
@@ -32,13 +33,12 @@ export default function LoginPage() {
 
   // Redirect if already logged in
   useEffect(() => {
-    const userCookie = Cookies.get("user");
-    if (userCookie) {
+    if (!authLoading && user) {
       router.replace("/dashboard");
     }
-  }, [router]);
+  }, [user, authLoading, router]);
 
-  // === LOGIN HANDLER ===
+  // === LOGIN HANDLER (using AuthContext) ===
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password) {
@@ -50,32 +50,28 @@ export default function LoginPage() {
     setErrorMsg("");
 
     try {
-      const response = await loginUser({ email, password });
-      const data = response.data;
+      await login(email, password); // This calls api.post("/user/auth/login") + refetches user
 
-      if (data?.message === "Login successful" && data?.user) {
-        Cookies.set("user", JSON.stringify(data.user), {
-          expires: 7,
-          path: "/",
-          sameSite: "strict",
-          secure: true,
-        });
-        router.push("/dashboard");
-      } else {
-        setErrorMsg(data?.message || "Invalid credentials");
+      // Optional: still set cookie if you rely on it elsewhere
+      // (AuthContext already manages user state, but many people keep cookie for SSR)
+      const userCookie = Cookies.get("user");
+      if (userCookie) {
+        Cookies.set("user", userCookie, { expires: 7, path: "/", sameSite: "strict", secure: true });
       }
+
+      router.push("/dashboard");
     } catch (error) {
-    //   console.error("Login error:", error);
       setErrorMsg(
         error.response?.data?.message ||
-          "Something went wrong. Please try again."
+          error.message ||
+          "Invalid credentials. Please try again."
       );
     } finally {
       setLoading(false);
     }
   };
 
-  // === FORGOT PASSWORD HANDLERS ===
+  // === FORGOT PASSWORD HANDLERS (unchanged) ===
   const sendOtp = async () => {
     setForgotError("");
     setForgotLoading(true);
@@ -86,7 +82,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email: forgotEmail }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message);
+      if (!res.ok) throw new Error(data.message || "Failed");
       setForgotSuccess("OTP sent to your email!");
       setStep(2);
     } catch (err) {
@@ -106,7 +102,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email: forgotEmail, otp }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message);
+      if (!res.ok) throw new Error(data.message || "Invalid OTP");
       setForgotSuccess("OTP verified!");
       setStep(3);
     } catch (err) {
@@ -117,8 +113,10 @@ export default function LoginPage() {
   };
 
   const resetPassword = async () => {
-    if (newPassword !== confirmPassword) return setForgotError("Passwords don't match");
-    if (newPassword.length < 6) return setForgotError("Password must be 6+ characters");
+    if (newPassword !== confirmPassword)
+      return setForgotError("Passwords don't match");
+    if (newPassword.length < 6)
+      return setForgotError("Password must be 6+ characters");
 
     setForgotError("");
     setForgotLoading(true);
@@ -129,7 +127,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email: forgotEmail, newPassword }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message);
+      if (!res.ok) throw new Error(data.message || "Failed");
 
       setForgotSuccess("Password changed! Redirecting...");
       setTimeout(() => {
@@ -147,8 +145,10 @@ export default function LoginPage() {
     }
   };
 
+  // UI remains 100% the same
   return (
     <>
+      {/* Your existing beautiful UI – unchanged */}
       <div className="min-h-screen flex flex-col lg:flex-row">
         {/* LEFT: Branding */}
         <div className="w-full lg:w-1/2 bg-gradient-to-br from-blue-500 to-blue-700 text-white p-10 lg:p-16 flex flex-col justify-center items-center relative overflow-hidden">
@@ -222,7 +222,7 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || authLoading}
                 className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl transition flex items-center justify-center gap-3 disabled:opacity-70"
               >
                 {loading ? (
@@ -246,7 +246,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* FORGOT PASSWORD MODAL */}
+      {/* FORGOT PASSWORD MODAL – unchanged */}
       {showForgotModal && (
         <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 relative">
@@ -268,14 +268,32 @@ export default function LoginPage() {
               </h3>
             </div>
 
-            {forgotError && <p className="text-red-600 text-center mb-4 bg-red-50 py-2 rounded-lg">{forgotError}</p>}
-            {forgotSuccess && <p className="text-green-600 text-center mb-4 flex items-center justify-center gap-2"><CheckCircle className="w-5 h-5" /> {forgotSuccess}</p>}
+            {forgotError && (
+              <p className="text-red-600 text-center mb-4 bg-red-50 py-2 rounded-lg">
+                {forgotError}
+              </p>
+            )}
+            {forgotSuccess && (
+              <p className="text-green-600 text-center mb-4 flex items-center justify-center gap-2">
+                <CheckCircle className="w-5 h-5" /> {forgotSuccess}
+              </p>
+            )}
 
             {/* Step 1 */}
             {step === 1 && (
               <div className="space-y-5">
-                <input type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} placeholder="Your email" className="w-full px-5 py-4 border rounded-xl text-center text-lg" />
-                <button onClick={sendOtp} disabled={forgotLoading || !forgotEmail.includes("@")} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70 flex justify-center gap-2">
+                <input
+                  type="email"
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  placeholder="Your email"
+                  className="w-full px-5 py-4 border rounded-xl text-center text-lg"
+                />
+                <button
+                  onClick={sendOtp}
+                  disabled={forgotLoading || !forgotEmail.includes("@")}
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70 flex justify-center gap-2"
+                >
                   {forgotLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Mail className="w-5 h-5" />}
                   {forgotLoading ? "Sending..." : "Send OTP"}
                 </button>
@@ -285,8 +303,19 @@ export default function LoginPage() {
             {/* Step 2 */}
             {step === 2 && (
               <div className="space-y-5">
-                <input type="text" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" maxLength="6" className="w-full px-5 py-4 border rounded-xl text-center text-3xl tracking-widest font-mono" />
-                <button onClick={verifyOtp} disabled={forgotLoading || otp.length !== 6} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70">
+                <input
+                  type="text"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  placeholder="000000"
+                  maxLength="6"
+                  className="w-full px-5 py-4 border rounded-xl text-center text-3xl tracking-widest font-mono"
+                />
+                <button
+                  onClick={verifyOtp}
+                  disabled={forgotLoading || otp.length !== 6}
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70"
+                >
                   Verify OTP
                 </button>
               </div>
@@ -295,9 +324,25 @@ export default function LoginPage() {
             {/* Step 3 */}
             {step === 3 && (
               <div className="space-y-5">
-                <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New Password" className="w-full px-5 py-4 border rounded-xl" />
-                <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm Password" className="w-full px-5 py-4 border rounded-xl" />
-                <button onClick={resetPassword} disabled={forgotLoading || newPassword !== confirmPassword || newPassword.length < 6} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70">
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New Password"
+                  className="w-full px-5 py-4 border rounded-xl"
+                />
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Confirm Password"
+                  className="w-full px-5 py-4 border rounded-xl"
+                />
+                <button
+                  onClick={resetPassword}
+                  disabled={forgotLoading || newPassword !== confirmPassword || newPassword.length < 6}
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70"
+                >
                   {forgotLoading ? "Updating..." : "Change Password"}
                 </button>
               </div>

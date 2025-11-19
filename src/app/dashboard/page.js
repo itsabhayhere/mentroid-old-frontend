@@ -5,7 +5,7 @@ import React, { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useAuth } from "../../context/AuthContext"
+import { useAuth } from "@/context/AuthContext"
 import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar/TopBar";
 import PopUp from "../components/PopUp/PopUp";

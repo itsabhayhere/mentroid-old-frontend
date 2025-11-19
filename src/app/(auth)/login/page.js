@@ -1,16 +1,14 @@
-// src/app/login/page.jsx → FULL UPDATED & WORKING VERSION
-
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import { X, Lock, Mail, CheckCircle, Loader2 } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-//  login page for user 
+const API_URL = typeof process !== "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
+
 export default function LoginPage() {
   const router = useRouter();
   const { login, user, loading: authLoading } = useAuth();
@@ -31,14 +29,62 @@ export default function LoginPage() {
   const [forgotError, setForgotError] = useState("");
   const [forgotSuccess, setForgotSuccess] = useState("");
 
-  // Agar already logged in → dashboard pe redirect
+  const modalRef = useRef(null);
+  const otpInputRef = useRef(null);
+
+  // If already logged in → redirect to dashboard
   useEffect(() => {
     if (!authLoading && user) {
       router.replace("/dashboard");
     }
   }, [user, authLoading, router]);
 
-  // Login Handler (Redirect hataya gaya → AuthContext handle karega)
+  // prevent background scroll when modal open
+  useEffect(() => {
+    if (showForgotModal) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showForgotModal]);
+
+  // Close modal on Escape key
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape" && showForgotModal) {
+        closeForgotModal();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showForgotModal]);
+
+  // Focus OTP input when entering step 2
+  useEffect(() => {
+    if (step === 2 && otpInputRef.current) {
+      otpInputRef.current.focus();
+    }
+  }, [step]);
+
+  const resetForgotState = () => {
+    setStep(1);
+    setForgotEmail("");
+    setOtp("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setForgotError("");
+    setForgotSuccess("");
+  };
+
+  const closeForgotModal = () => {
+    setShowForgotModal(false);
+    resetForgotState();
+  };
+
+  // Login Handler (AuthContext handles redirect)
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password) {
@@ -51,34 +97,59 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      // Success → No manual redirect here
-      // AuthProvider ka useEffect automatically redirect karega
+      // AuthProvider or useEffect will redirect if login success
     } catch (error) {
-      setErrorMsg(
-        error.response?.data?.message ||
-          error.message ||
-          "Invalid credentials. Please try again."
-      );
+      // Gracefully parse error message
+      const msg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Invalid credentials. Please try again.";
+      setErrorMsg(msg);
     } finally {
       setLoading(false);
     }
+  };
+
+  // Helper: safe fetch + safe json parse + error handle
+  const safeFetchJson = async (url, options) => {
+    const res = await fetch(url, options);
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      // ignore JSON parse error, keep data = null
+    }
+    if (!res.ok) {
+      const message = data?.message || res.statusText || "Request failed";
+      const err = new Error(message);
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
   };
 
   // Forgot Password: Send OTP
   const sendOtp = async () => {
     setForgotError("");
     setForgotSuccess("");
+    if (!forgotEmail || !forgotEmail.includes("@")) {
+      setForgotError("Please enter a valid email");
+      return;
+    }
+    if (!API_URL) {
+      setForgotError("Server URL not configured (NEXT_PUBLIC_API_URL).");
+      return;
+    }
+
     setForgotLoading(true);
 
     try {
-      const res = await fetch(`${API_URL}/user/forget-password`, {
+      await safeFetchJson(`${API_URL}/user/forget-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: forgotEmail }),
       });
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.message || "Failed to send OTP");
 
       setForgotSuccess("OTP sent to your email!");
       setStep(2);
@@ -92,17 +163,23 @@ export default function LoginPage() {
   // Verify OTP
   const verifyOtp = async () => {
     setForgotError("");
+    if (otp.length !== 6) {
+      setForgotError("Please enter the 6-digit OTP");
+      return;
+    }
+    if (!API_URL) {
+      setForgotError("Server URL not configured (NEXT_PUBLIC_API_URL).");
+      return;
+    }
+
     setForgotLoading(true);
 
     try {
-      const res = await fetch(`${API_URL}/user/verify-forget-otp`, {
+      await safeFetchJson(`${API_URL}/user/verify-forget-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: forgotEmail, otp }),
       });
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.message || "Invalid OTP");
 
       setForgotSuccess("OTP verified successfully!");
       setStep(3);
@@ -121,30 +198,26 @@ export default function LoginPage() {
     if (newPassword.length < 6) {
       return setForgotError("Password must be at least 6 characters");
     }
+    if (!API_URL) {
+      setForgotError("Server URL not configured (NEXT_PUBLIC_API_URL).");
+      return;
+    }
 
     setForgotError("");
     setForgotLoading(true);
 
     try {
-      const res = await fetch(`${API_URL}/user/reset-password`, {
+      await safeFetchJson(`${API_URL}/user/reset-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: forgotEmail, newPassword }),
       });
-      const data = await res.json();
 
-      if (!res.ok) throw new Error(data.message || "Failed to reset password");
-
-      setForgotSuccess("Password changed successfully! Redirecting...");
+      setForgotSuccess("Password changed successfully!");
+      // Close after short pause
       setTimeout(() => {
-        setShowForgotModal(false);
-        setStep(1);
-        setForgotEmail("");
-        setOtp("");
-        setNewPassword("");
-        setConfirmPassword("");
-        setForgotSuccess("");
-      }, 2000);
+        closeForgotModal();
+      }, 1400);
     } catch (err) {
       setForgotError(err.message || "Failed to reset password");
     } finally {
@@ -157,10 +230,11 @@ export default function LoginPage() {
       <div className="min-h-screen flex flex-col lg:flex-row">
         {/* LEFT: Branding */}
         <div className="w-full lg:w-1/2 bg-gradient-to-br from-blue-500 to-blue-700 text-white p-10 lg:p-16 flex flex-col justify-center items-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-black/5"></div>
+          <div className="absolute inset-0 bg-black/5" aria-hidden="true"></div>
           <div className="relative z-10 text-center lg:text-left max-w-lg">
             <h1 className="text-5xl lg:text-7xl font-bold mb-6 leading-tight">
-              Welcome Back<br />
+              Welcome Back
+              <br />
               to <span className="text-yellow-300">MentoroidAI</span>
             </h1>
             <p className="text-lg lg:text-xl opacity-90 mb-10">
@@ -184,28 +258,38 @@ export default function LoginPage() {
               Login Account
             </h2>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6" noValidate>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                  Email
+                </label>
                 <input
+                  id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   className="w-full px-5 py-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                   required
+                  autoComplete="email"
+                  aria-required="true"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                  Password
+                </label>
                 <input
+                  id="password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   className="w-full px-5 py-4 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                   required
+                  autoComplete="current-password"
+                  aria-required="true"
                 />
               </div>
 
@@ -220,7 +304,7 @@ export default function LoginPage() {
               </div>
 
               {errorMsg && (
-                <p className="text-red-600 bg-red-50 px-4 py-3 rounded-lg text-center font-medium">
+                <p className="text-red-600 bg-red-50 px-4 py-3 rounded-lg text-center font-medium" role="alert">
                   {errorMsg}
                 </p>
               )}
@@ -229,6 +313,7 @@ export default function LoginPage() {
                 type="submit"
                 disabled={loading || authLoading}
                 className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl transition flex items-center justify-center gap-3 disabled:opacity-70"
+                aria-disabled={loading || authLoading}
               >
                 {loading ? (
                   <>
@@ -253,16 +338,20 @@ export default function LoginPage() {
 
       {/* FORGOT PASSWORD MODAL */}
       {showForgotModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 relative">
+        <div
+          className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="forgot-title"
+        >
+          <div
+            ref={modalRef}
+            className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 relative"
+          >
             <button
-              onClick={() => {
-                setShowForgotModal(false);
-                setStep(1);
-                setForgotError("");
-                setForgotSuccess("");
-              }}
+              onClick={closeForgotModal}
               className="absolute top-4 right-4 text-gray-400 hover:text-gray-700"
+              aria-label="Close reset password modal"
             >
               <X className="w-6 h-6" />
             </button>
@@ -271,7 +360,7 @@ export default function LoginPage() {
               <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Lock className="w-10 h-10 text-blue-600" />
               </div>
-              <h3 className="text-2xl font-bold">
+              <h3 id="forgot-title" className="text-2xl font-bold">
                 {step === 1 && "Reset Password"}
                 {step === 2 && "Enter OTP"}
                 {step === 3 && "Set New Password"}
@@ -279,12 +368,15 @@ export default function LoginPage() {
             </div>
 
             {forgotError && (
-              <p className="text-red-600 text-center mb-4 bg-red-50 py-2 rounded-lg">
+              <p className="text-red-600 text-center mb-4 bg-red-50 py-2 rounded-lg" role="alert">
                 {forgotError}
               </p>
             )}
             {forgotSuccess && (
-              <p className="text-green-600 text-center mb-4 flex items-center justify-center gap-2">
+              <p
+                className="text-green-600 text-center mb-4 flex items-center justify-center gap-2"
+                role="status"
+              >
                 <CheckCircle className="w-5 h-5" /> {forgotSuccess}
               </p>
             )}
@@ -298,11 +390,14 @@ export default function LoginPage() {
                   onChange={(e) => setForgotEmail(e.target.value)}
                   placeholder="Your registered email"
                   className="w-full px-5 py-4 border rounded-xl text-center text-lg"
+                  aria-label="Registered email for password reset"
+                  autoComplete="email"
                 />
                 <button
                   onClick={sendOtp}
                   disabled={forgotLoading || !forgotEmail.includes("@")}
                   className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70 flex justify-center items-center gap-2"
+                  aria-disabled={forgotLoading || !forgotEmail.includes("@")}
                 >
                   {forgotLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Mail className="w-5 h-5" />}
                   {forgotLoading ? "Sending..." : "Send OTP"}
@@ -314,20 +409,32 @@ export default function LoginPage() {
             {step === 2 && (
               <div className="space-y-5">
                 <input
+                  ref={otpInputRef}
                   type="text"
+                  inputMode="numeric"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   placeholder="000000"
-                  maxLength="6"
-                  className="w-full px-5 py-4 border rounded-xl text-center text-3xl tracking-widest font-mono letter-spacing"
+                  maxLength={6}
+                  className="w-full px-5 py-4 border rounded-xl text-center text-3xl tracking-widest font-mono"
+                  aria-label="6-digit OTP"
                 />
-                <button
-                  onClick={verifyOtp}
-                  disabled={forgotLoading || otp.length !== 6}
-                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70"
-                >
-                  {forgotLoading ? "Verifying..." : "Verify OTP"}
-                </button>
+                <div className="flex gap-3">
+                  <button
+                    onClick={verifyOtp}
+                    disabled={forgotLoading || otp.length !== 6}
+                    className="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70"
+                  >
+                    {forgotLoading ? "Verifying..." : "Verify OTP"}
+                  </button>
+                  <button
+                    onClick={sendOtp}
+                    disabled={forgotLoading}
+                    className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-4 rounded-xl disabled:opacity-70"
+                  >
+                    {forgotLoading ? "..." : "Resend"}
+                  </button>
+                </div>
               </div>
             )}
 
@@ -340,6 +447,7 @@ export default function LoginPage() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="New Password"
                   className="w-full px-5 py-4 border rounded-xl"
+                  autoComplete="new-password"
                 />
                 <input
                   type="password"
@@ -347,11 +455,13 @@ export default function LoginPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm Password"
                   className="w-full px-5 py-4 border rounded-xl"
+                  autoComplete="new-password"
                 />
                 <button
                   onClick={resetPassword}
                   disabled={forgotLoading || newPassword !== confirmPassword || newPassword.length < 6}
                   className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl disabled:opacity-70"
+                  aria-disabled={forgotLoading || newPassword !== confirmPassword || newPassword.length < 6}
                 >
                   {forgotLoading ? "Updating..." : "Change Password"}
                 </button>

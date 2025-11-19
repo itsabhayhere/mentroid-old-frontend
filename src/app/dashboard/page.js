@@ -25,6 +25,8 @@ import PopUp from "../components/PopUp/PopUp";
 import WritingCommunication from "./writingandcommunication/WritingCommunication";
 import WritingResult from "./writingandcommunication/result/page";
 import AskAnything from "./(askAnything)/AskAnything";
+import ChatScreen from "./(askAnything)/chat/page";
+import QuizResultsScreen from "./(brainbattle)/QuizResultsScreen";
 
 function DashboardContent() {
   const { user, loading } = useAuth();
@@ -35,8 +37,8 @@ function DashboardContent() {
   const [selectedSubject, setSelectedSubject] = useState(null);
   const [podcastTopic, setPodcastTopic] = useState("");
   const [podcastData, setPodcastData] = useState(null);
-  const [showPopup, setShowPopup] = useState(true);
   const [resultData, setResultData] = useState({ format: "", topic: "" });
+  const [initialChatMessage, setInitialChatMessage] = useState("");
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -56,9 +58,12 @@ function DashboardContent() {
 
   const handleSetActive = (value) => {
     setActive(value);
-    if (value !== "subjectChat") {
-      const url = value === "dashboard" ? "/dashboard" : `/dashboard?active=${value}`;
-      router.push(url);
+    // Clear initial chat message when leaving chat screen
+    if (active === "chat" && value !== "chat") {
+      setInitialChatMessage("");
+    }
+    if (value !== "subjectChat" && value !== "chat") {
+      window.history.pushState({}, "", `/dashboard?active=${value}`);
     }
   };
 
@@ -70,14 +75,32 @@ function DashboardContent() {
         return <DashboardScreen user={user} />;
 
       case "ask":
-        return <AskAnything user={user} />;
+        return (
+          <AskAnything 
+            user={user} 
+            setActive={handleSetActive}
+            setInitialMessage={setInitialChatMessage}
+          />
+        );
+
+        case "chat":
+          return (
+            <ChatScreen 
+              user={user}
+              initialMessage={initialChatMessage}
+              setActive={handleSetActive}
+            />
+          );
 
       case "onboarding":
         return <OnboardScreen user={user} />;
 
       case "brain":
         return <BrainbattleScreen setActive={handleSetActive} />;
-
+        
+      case "results":
+        return <QuizResultsScreen setActive={setActive} />;
+        
       case "quiz":
         return <QuizScreen setActive={handleSetActive} />;
 
@@ -86,10 +109,10 @@ function DashboardContent() {
 
       case "subjectChat":
         return (
-          <SubjectChatScreen
-            subject={selectedSubject}
-            user={user}
-            setActive={handleSetActive}
+          <SubjectChatScreen 
+            subject={selectedSubject} 
+            user={user} 
+            setActive={handleSetActive} 
           />
         );
 
@@ -102,7 +125,7 @@ function DashboardContent() {
             user={user}
           />
         );
-
+        
       case "podcastDetail":
         return (
           <PodcastDetailScreen
@@ -111,7 +134,7 @@ function DashboardContent() {
             user={user}
           />
         );
-
+        
       case "summarize":
         return <SummarizerScreen setActive={handleSetActive} />;
 

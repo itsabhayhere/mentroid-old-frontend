@@ -23,6 +23,10 @@ import CodingTechnology from "./(codingTechnology)/CodingTechnology";
 import WritingCommunication from "./writingandcommunication/WritingCommunication";
 import WritingResult from "./writingandcommunication/result/page";
 import AskAnything from "./(askAnything)/AskAnything";
+import ChatScreen from "./(askAnything)/chat/page"
+import FlashcardHome from "./(flashcard)/FlashcardHome";
+import FlashcardList from "./(flashcard)/flashcardlist/page";
+
 
 function DashboardContent() {
 
@@ -35,6 +39,8 @@ function DashboardContent() {
   const [podcastData, setPodcastData] = useState(null);
   const [showPopup, setShowPopup] = useState(true);
   const [resultData, setResultData] = useState({ format: "", topic: "" });
+  const [initialMessage, setInitialMessage] = useState("");
+  const [flashData, setFlashData] = useState([]);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -69,8 +75,26 @@ function DashboardContent() {
     switch (active) {
       case "dashboard":
         return <DashboardScreen user={user} />;
-      case "ask":
-        return <AskAnything user={user} />;
+        case "ask":
+          return (
+            <AskAnything
+            user={user}
+            setActive={handleSetActive}
+            setInitialMessage={setInitialMessage}
+            router={router}                          // ⭐ ADD THIS
+          />
+          
+          );
+          case "chat":
+  return (
+    <ChatScreen
+      user={user}
+      initialMessage={initialMessage}      // 🟢 pass the message
+      setActive={handleSetActive}
+    />
+  );
+
+        
       case "onboarding":
         return <OnboardScreen user={user} />;
       case "brain":
@@ -122,9 +146,26 @@ function DashboardContent() {
         );
       case "writingResult":
         return <WritingResult data={resultData} user={user} />;
+        case "flashcards":
+          return (
+            <FlashcardHome
+              setActive={handleSetActive}
+              setFlashData={setFlashData}
+            />
+          );
+        
+        case "flashcardList":
+          return (
+            <FlashcardList
+              flashData={flashData}
+              setActive={handleSetActive}
+            />
+          );
+        
       default:
         return <div className="text-xl p-8">Coming soon...</div>;
     }
+
   };
 
   // Show loading spinner while fetching user

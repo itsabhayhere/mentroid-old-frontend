@@ -31,26 +31,18 @@ export default function PodcastScreen({ setActive, setPodcastTopic, setPodcastDa
     setProgress(0);
 
     try {
-      console.log("Sending request with:", {
-        topic: topic.trim(),
-        subject,
-        language,
-        grade_level: "Grade 9",
-        student_gender: "male",
-        student_name: user?.name || "Student",
-      });
 
       const res = await axios.post("/api/podcast/generate", {
         topic: topic.trim(),
         subject: subject,
-        language: language,
         grade_level: "Grade 9",
         student_gender: "male",
-        student_name: user?.name || "Student",
+        student_name: user?.name || "Student"
       });
+      
 
       const data = res.data;
-      console.log("Response received:", data);
+      // console.log("Response received:", data);
 
       if (data?.session_id) {
         setSessionId(data.session_id);

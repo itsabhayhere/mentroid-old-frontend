@@ -1,35 +1,42 @@
-
 import axios from "axios";
+import { NextResponse } from "next/server";
 
 export async function GET(req, context) {
-  // Unwrap params properly
-  const params = await context.params; // <--- await if params is a promise
-  const session_id = params?.session_id;
+  // ⬅️ FIX: params is a Promise in your Next.js version
+  const { session_id } = await context.params;
+
+  console.log("🔍 Status API called | session_id:", session_id);
 
   if (!session_id) {
-    return new Response(
-      JSON.stringify({ error: "Missing session_id" }),
-      { status: 400, headers: { "Content-Type": "application/json" } }
+    return NextResponse.json(
+      { error: "Missing session_id" },
+      { status: 400 }
     );
   }
 
-  try {
-    const res = await axios.get(
-      `https://mentoroid-production.up.railway.app/status/${session_id}`
-    );
+  const backendUrl = `https://mentoroid-production.up.railway.app/status/${session_id}`;
+  console.log("🌐 Fetching from backend:", backendUrl);
 
-    return new Response(JSON.stringify(res.data), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
+  try {
+    const response = await axios.get(backendUrl, {
+      headers: { Accept: "application/json" },
+      timeout: 15000,
     });
-  } catch (err) {
-    console.error("Failed to fetch podcast status:", err);
-    return new Response(
-      JSON.stringify({
+
+    return NextResponse.json(response.data);
+  } catch (error) {
+    console.error("❌ Failed to fetch podcast status:", {
+      message: error.message,
+      status: error?.response?.status,
+      backend: error?.response?.data,
+    });
+
+    return NextResponse.json(
+      {
         error: "Failed to fetch podcast status",
-        details: err.response?.data || err.message,
-      }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
+        details: error?.response?.data || error.message,
+      },
+      { status: error?.response?.status || 500 }
     );
   }
 }

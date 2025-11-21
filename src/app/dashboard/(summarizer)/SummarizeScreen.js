@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { FileText, MessageCircle, Send, ArrowLeft, Sparkles, BookOpen, Lightbulb } from "lucide-react";
 
+
 export default function SummarizeScreen({ setActive }) {
   const [summary, setSummary] = useState("");
   const [question, setQuestion] = useState("");

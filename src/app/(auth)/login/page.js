@@ -98,6 +98,8 @@ export default function LoginPage() {
     try {
       await login(email, password);
       // AuthProvider or useEffect will redirect if login success
+      router.replace("/dashboard");
+
     } catch (error) {
       // Gracefully parse error message
       const msg =
